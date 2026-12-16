@@ -1,4 +1,3 @@
-(https://github.com/user-attachments/files/36421905/dashboard_manajemen_audit_pemetaan_ai_perkebunan_sawit.html)
 <!DOCTYPE html>
 <html lang="id">
 <head>
