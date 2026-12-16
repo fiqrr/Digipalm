@@ -112,7 +112,6 @@
     ========================================================= -->
     <header class="bg-gradient-to-br from-palm-900 via-palm-800 to-emerald-900 text-white rounded-2xl p-4 sm:p-6 shadow-md border border-palm-700/40">
       <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-        <!-- Identitas Kebun -->
         <div class="space-y-3 flex-1">
           <div class="flex items-center gap-2.5">
             <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center text-amber-300 shrink-0">
@@ -125,12 +124,11 @@
                 Dashboard Manajemen, Audit & Ekspansi Perkebunan Sawit
               </h1>
               <p class="text-xs text-emerald-200/90">
-                Sistem Analitik Agronomi, Pemetaan Blok AI & Simulasi Pengembangan Lahan Mandiri (100% Swadana)
+                Sistem Analitik Agronomi, Pemetaan Blok AI, Arus Kas & Neraca Perkebunan Mandiri (100% Swadana)
               </p>
             </div>
           </div>
 
-          <!-- Form Profil Kebun Editable -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
             <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-2.5 py-1.5">
               <label class="block text-[10px] uppercase tracking-wider text-emerald-200 font-medium">Nama Kebun / Pemilik</label>
@@ -162,7 +160,6 @@
           </div>
         </div>
 
-        <!-- Pengelola Skenario Kustom & Cetak PDF -->
         <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
           <div class="flex items-center bg-white/10 border border-white/20 rounded-xl p-1 gap-1">
             <select id="scenarioSelect" onchange="loadCustomScenario()"
@@ -209,7 +206,7 @@
         </button>
         <button id="tabBtn-4" onclick="switchTab(4)"
           class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-emerald-100 hover:bg-white/10 transition whitespace-nowrap flex items-center gap-1.5">
-          <span>4. Simulator Pengembangan & Modal</span>
+          <span>4. Simulator Modal, Arus Kas & Neraca</span>
         </button>
       </nav>
     </header>
@@ -322,7 +319,6 @@
          TAB 1: RINGKASAN KPI & PETA BLOK INTERAKTIF
     ========================================================= -->
     <section id="tabContent-1" class="tab-panel space-y-5">
-      <!-- Banner Alert Agronomi Dinamis -->
       <div id="agronomyBanner" class="bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-start gap-3">
           <div class="w-9 h-9 rounded-xl bg-amber-400/25 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
@@ -339,11 +335,10 @@
         </div>
         <button onclick="switchTab(4)"
           class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 transition">
-          Simulasikan Sisip & Ekspansi →
+          Simulasikan Sisip & Keuangan →
         </button>
       </div>
 
-      <!-- 4 Kartu KPI Utama -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
           <div class="flex items-center justify-between">
@@ -382,9 +377,7 @@
         </div>
       </div>
 
-      <!-- Grafik & Peta Blok -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Grafik Produksi & Arus Kas -->
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
           <div>
             <h3 class="font-display font-bold text-base text-slate-900">Aktual vs Potensi Optimal Lahan</h3>
@@ -398,7 +391,6 @@
           </div>
         </div>
 
-        <!-- Peta Visual Blok Kebun Dinamis -->
         <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -417,7 +409,6 @@
             </div>
           </div>
 
-          <!-- Legenda Titik -->
           <div class="flex flex-wrap items-center gap-4 text-xs">
             <span class="flex items-center gap-1.5 font-medium text-slate-700">
               <span class="w-3 h-3 rounded-full bg-palm-600 inline-block"></span> Sawit Produktif Sehat
@@ -430,7 +421,6 @@
             </span>
           </div>
 
-          <!-- Grid Blok -->
           <div id="blockGridContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[340px] overflow-y-auto pr-1">
           </div>
         </div>
@@ -442,7 +432,6 @@
     ========================================================= -->
     <section id="tabContent-2" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Panel Kontrol & Upload Foto -->
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-palm-100 text-palm-800">
@@ -456,7 +445,6 @@
             </p>
           </div>
 
-          <!-- Dropzone Upload Foto -->
           <div id="dropZone"
             onclick="document.getElementById('farmPhotoInput').click()"
             ondragover="event.preventDefault(); this.classList.add('border-palm-600','bg-palm-50/60')"
@@ -484,7 +472,6 @@
             <span id="photoSourceStatus" class="text-[11px] text-slate-500">Belum ada foto dipilih</span>
           </div>
 
-          <!-- Pengaturan Pembagian Blok AI -->
           <div class="grid grid-cols-2 gap-3 pt-1">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Target Pembagian Blok</label>
@@ -513,7 +500,6 @@
           </button>
         </div>
 
-        <!-- Kanvas Hasil Peta Visual Terblok -->
         <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -526,12 +512,10 @@
             </button>
           </div>
 
-          <!-- Canvas Output -->
           <div class="relative rounded-2xl overflow-hidden border border-slate-300 bg-slate-900">
             <canvas id="aiBlockCanvas" width="840" height="480" class="w-full h-auto block cursor-pointer"></canvas>
           </div>
 
-          <!-- Detail Blok Terpilih & Ringkasan Hasil AI -->
           <div id="aiBlockCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           </div>
         </div>
@@ -543,7 +527,6 @@
     ========================================================= -->
     <section id="tabContent-3" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Checklist Kepatuhan Interaktif -->
         <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <div>
@@ -560,7 +543,6 @@
           </div>
         </div>
 
-        <!-- Ringkasan Audit, Grafik Kesehatan Pokok & Catatan Auditor -->
         <div class="lg:col-span-5 space-y-5">
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
             <h3 class="font-display font-bold text-base text-slate-900">Sensus Kondisi Populasi & Rekomendasi</h3>
@@ -584,48 +566,46 @@
     </section>
 
     <!-- =========================================================
-         TAB 4: SIMULATOR PENGEMBANGAN MODAL & EKSPANSI (100% SWADANA)
+         TAB 4: SIMULATOR MODAL, ARUS KAS KUARTALAN & NERACA (PSAK 69)
     ========================================================= -->
     <section id="tabContent-4" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Kontrol Modal & Parameter Ekspansi (100% Adjustable) -->
+        <!-- Kontrol Modal & Parameter Keuangan -->
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                100% Modal Mandiri Pemilik
-              </span>
-              <h3 class="font-display font-bold text-base text-slate-900 mt-1.5">
-                Simulator Anggaran Pengembangan & Ekspansi
-              </h3>
-            </div>
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              100% Modal Mandiri Pemilik • Standar PSAK 69
+            </span>
+            <h3 class="font-display font-bold text-base text-slate-900 mt-1.5">
+              Simulator Anggaran Pengembangan & Keuangan
+            </h3>
           </div>
 
-          <!-- Input Modal Bebas (Juta Rp & Rupiah Penuh) -->
+          <!-- Input Modal Bebas -->
           <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5">
             <div class="flex items-center justify-between">
-              <label class="text-xs font-bold text-slate-700">Total Anggaran Pengembangan</label>
+              <label class="text-xs font-bold text-slate-700">Setoran Modal Awal (Swadana)</label>
               <span class="text-[11px] font-semibold text-palm-700">Mulai Rp 1 Jt — Bebas</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">Dalam Juta Rp</span>
-                <input id="inputCapexJt" type="number" step="0.5" min="0" value="75"
+                <input id="inputCapexJt" type="number" step="0.5" min="0" value="100"
                   oninput="syncCapexFromJt(this.value)"
                   class="w-full text-sm font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-palm-600" />
               </div>
               <div>
                 <span class="block text-[10px] font-semibold text-slate-500 mb-0.5">Dalam Rupiah Penuh</span>
-                <input id="inputCapexFull" type="number" step="500000" min="0" value="75000000"
+                <input id="inputCapexFull" type="number" step="500000" min="0" value="100000000"
                   oninput="syncCapexFromFull(this.value)"
                   class="w-full text-sm font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-palm-600" />
               </div>
             </div>
-            <input id="sliderCapexJt" type="range" min="1" max="1500" step="1" value="75"
+            <input id="sliderCapexJt" type="range" min="1" max="1500" step="1" value="100"
               oninput="syncCapexFromJt(this.value)" />
           </div>
 
-          <!-- Biaya Satuan Pengembangan (Adjustable) -->
+          <!-- Biaya Satuan Pengembangan -->
           <div class="grid grid-cols-2 gap-3">
             <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
               <label class="block text-[11px] font-semibold text-slate-600">Biaya Sisip / Pokok</label>
@@ -647,38 +627,69 @@
             </div>
           </div>
 
+          <!-- Biaya Operasional Kantor, Peralatan & Persediaan (Untuk Akurasi Arus Kas & Neraca) -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+              <label class="block text-[10px] font-semibold text-slate-600">Admin & STDB / Thn</label>
+              <div class="flex items-center gap-1 mt-1">
+                <input id="inputAdminYearlyJt" type="number" step="0.5" min="0" value="7.5"
+                  oninput="recalculateAll()"
+                  class="w-full text-xs font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg px-1.5 py-1" />
+                <span class="text-[10px] font-bold text-slate-500">Jt</span>
+              </div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+              <label class="block text-[10px] font-semibold text-slate-600">Alat Kebun & GPS</label>
+              <div class="flex items-center gap-1 mt-1">
+                <input id="inputEquipJt" type="number" step="0.5" min="0" value="6.08"
+                  oninput="recalculateAll()"
+                  class="w-full text-xs font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg px-1.5 py-1" />
+                <span class="text-[10px] font-bold text-slate-500">Jt</span>
+              </div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+              <label class="block text-[10px] font-semibold text-slate-600">Stok Pupuk Akhir</label>
+              <div class="flex items-center gap-1 mt-1">
+                <input id="inputInvFertJt" type="number" step="0.5" min="0" value="4.5"
+                  oninput="recalculateAll()"
+                  class="w-full text-xs font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg px-1.5 py-1" />
+                <span class="text-[10px] font-bold text-slate-500">Jt</span>
+              </div>
+            </div>
+          </div>
+
           <!-- Alokasi Dana Otomatis Terkunci 100% -->
           <div class="space-y-3 pt-1">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-700">Alokasi Penggunaan Dana</span>
+              <span class="text-xs font-bold text-slate-700">Alokasi Penggunaan Dana Investasi</span>
               <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-palm-100 text-palm-800">Total 100%</span>
             </div>
 
             <div>
               <div class="flex justify-between text-xs font-semibold mb-1">
                 <span class="text-palm-800">1. Sisip Tanam Lahan Eksisting</span>
-                <span id="allocInfillLabel" class="font-bold text-palm-700">70% (Rp 52,5 Jt)</span>
+                <span id="allocInfillLabel" class="font-bold text-palm-700">74% (Rp 74,0 Jt)</span>
               </div>
-              <input id="sliderAllocInfill" type="range" min="0" max="100" step="5" value="70"
+              <input id="sliderAllocInfill" type="range" min="0" max="100" step="1" value="74"
                 oninput="adjustAllocation('infill', this.value)" />
             </div>
 
             <div>
               <div class="flex justify-between text-xs font-semibold mb-1">
                 <span class="text-blue-800">2. Ekspansi Buka Lahan Baru</span>
-                <span id="allocLandLabel" class="font-bold text-blue-700">15% (Rp 11,3 Jt)</span>
+                <span id="allocLandLabel" class="font-bold text-blue-700">0% (Rp 0,0 Jt)</span>
               </div>
-              <input id="sliderAllocLand" class="blue-slider" type="range" min="0" max="100" step="5" value="15"
+              <input id="sliderAllocLand" class="blue-slider" type="range" min="0" max="100" step="1" value="0"
                 oninput="adjustAllocation('land', this.value)" />
             </div>
 
             <div>
               <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="text-amber-800">3. Cadangan Pupuk TBM & Legalitas ISPO</span>
-                <span id="allocReserveLabel" class="font-bold text-amber-700">15% (Rp 11,3 Jt)</span>
+                <span class="text-amber-800">3. Cadangan Kas Kerja & Pupuk TBM</span>
+                <span id="allocReserveLabel" class="font-bold text-amber-700">26% (Rp 26,0 Jt)</span>
               </div>
               <div class="w-full h-1.5 bg-amber-200 rounded-full overflow-hidden">
-                <div id="reserveBarFill" class="h-full bg-amber-500" style="width: 15%"></div>
+                <div id="reserveBarFill" class="h-full bg-amber-500" style="width: 26%"></div>
               </div>
             </div>
           </div>
@@ -709,34 +720,32 @@
 
         <!-- Hasil Proyeksi Keuangan & Grafik -->
         <div class="lg:col-span-7 space-y-4">
-          <!-- 4 Kartu Hasil Ekspansi -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
               <span class="text-[11px] font-semibold text-slate-500">Tambahan Pokok Baru</span>
-              <p id="expAddedTrees" class="text-xl font-display font-extrabold text-palm-700 mt-1">+471 Pkk</p>
-              <p id="expTotalTrees" class="text-[11px] text-slate-500 mt-0.5">Total menjadi 671 pokok</p>
+              <p id="expAddedTrees" class="text-xl font-display font-extrabold text-palm-700 mt-1">+616 Pkk</p>
+              <p id="expTotalTrees" class="text-[11px] text-slate-500 mt-0.5">Total menjadi 816 pokok</p>
             </div>
 
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-              <span class="text-[11px] font-semibold text-slate-500">Luas Kebun Akhir</span>
-              <p id="expTotalArea" class="text-xl font-display font-extrabold text-slate-900 mt-1">6,25 Ha</p>
-              <p id="expAddedArea" class="text-[11px] text-slate-500 mt-0.5">Ekspansi +0,25 Ha baru</p>
+              <span class="text-[11px] font-semibold text-slate-500">Saldo Kas Akhir Thn-1</span>
+              <p id="expEndingCashY1" class="text-xl font-display font-extrabold text-slate-900 mt-1">Rp 71,9 Jt</p>
+              <p id="expAddedArea" class="text-[11px] text-slate-500 mt-0.5">Luas akhir 6,00 Ha</p>
             </div>
 
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
               <span class="text-[11px] font-semibold text-slate-500">Perkiraan Balik Modal</span>
-              <p id="expBepYears" class="text-xl font-display font-extrabold text-amber-600 mt-1">4,2 Thn</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">Dari kenaikan laba bersih</p>
+              <p id="expBepYears" class="text-xl font-display font-extrabold text-amber-600 mt-1">3,8 Thn</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Dari arus kas bersih</p>
             </div>
 
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-              <span class="text-[11px] font-semibold text-slate-500">Akumulasi Laba Bersih</span>
-              <p id="expCumProfit" class="text-xl font-display font-extrabold text-emerald-700 mt-1">Rp 1,42 M</p>
-              <p id="expHorizonLabel" class="text-[11px] text-slate-500 mt-0.5">100% milik sendiri (10 thn)</p>
+              <span class="text-[11px] font-semibold text-slate-500">Total Aktiva Neraca Thn-1</span>
+              <p id="expTotalAssetsY1" class="text-xl font-display font-extrabold text-emerald-700 mt-1">Rp 155,2 Jt</p>
+              <p id="expHorizonLabel" class="text-[11px] text-slate-500 mt-0.5">Neraca seimbang 100%</p>
             </div>
           </div>
 
-          <!-- Grafik Proyeksi Multi-Tahun -->
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -745,11 +754,86 @@
               </div>
               <button onclick="exportProjectionCsv()"
                 class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
-                ↓ Ekspor CSV
+                ↓ Ekspor CSV Lengkap
               </button>
             </div>
-            <div class="h-64">
+            <div class="h-60">
               <canvas id="expansionChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           PROYEKSI TABEL ARUS KAS KUARTALAN (TAHUN KE-1)
+      ========================================================= -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900">Proyeksi Laporan Arus Kas Perusahaan — Tahun ke-1 (Dalam Rupiah)</h3>
+            <p class="text-xs text-slate-500">Disusun berdasarkan arus kas Operasi, Investasi Aset Biologis (TBM), dan Pendanaan Swadana</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-palm-50 text-palm-800 border border-palm-200">
+            Real-Time Terhubung ke Parameter
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-palm-900 text-white">
+                <th class="py-2.5 px-3 text-left rounded-tl-xl">Komponen Arus Kas</th>
+                <th class="py-2.5 px-3 text-right">Kuartal 1 (Bln 1–3)</th>
+                <th class="py-2.5 px-3 text-right">Kuartal 2 (Bln 4–6)</th>
+                <th class="py-2.5 px-3 text-right">Kuartal 3 (Bln 7–9)</th>
+                <th class="py-2.5 px-3 text-right">Kuartal 4 (Bln 10–12)</th>
+                <th class="py-2.5 px-3 text-right rounded-tr-xl">Total Tahun ke-1</th>
+              </tr>
+            </thead>
+            <tbody id="cashFlowTableBody" class="divide-y divide-slate-200">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           PROYEKSI NERACA KEUANGAN (BALANCE SHEET - AKHIR TAHUN KE-1)
+      ========================================================= -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display font-bold text-base text-slate-900">Proyeksi Neraca Keuangan (Balance Sheet) — Akhir Tahun ke-1</h3>
+            <p class="text-xs text-slate-500">Kapitalisasi Tanaman Belum Menghasilkan (TBM) & Penyusutan Peralatan mengacu pada PSAK 69</p>
+          </div>
+          <span id="balanceCheckBadge" class="text-xs font-bold px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800">
+            ✓ Neraca Seimbang (Aktiva = Pasiva)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Kolom Aktiva (Aset) -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-800 text-white px-3.5 py-2 text-xs font-bold uppercase tracking-wider">
+              Aktiva (Aset)
+            </div>
+            <table class="w-full text-xs">
+              <tbody id="balanceSheetAssetsBody" class="divide-y divide-slate-200">
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Kolom Pasiva (Kewajiban & Ekuitas) -->
+          <div class="border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="bg-slate-800 text-white px-3.5 py-2 text-xs font-bold uppercase tracking-wider">
+                Pasiva (Kewajiban & Ekuitas)
+              </div>
+              <table class="w-full text-xs">
+                <tbody id="balanceSheetLiabEqBody" class="divide-y divide-slate-200">
+                </tbody>
+              </table>
+            </div>
+            <div id="balanceSheetTotalFooter" class="bg-palm-900 text-white px-3.5 py-2.5 flex justify-between items-center text-xs font-extrabold">
             </div>
           </div>
         </div>
@@ -763,10 +847,9 @@
   ========================================================= -->
   <div id="pdfModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-      <!-- Header Modal -->
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <h3 class="font-display font-bold text-sm sm:text-base">Pratinjau Laporan Audit & Proyeksi Pengembangan Kebun</h3>
+          <h3 class="font-display font-bold text-sm sm:text-base">Pratinjau Laporan Audit, Arus Kas & Neraca Kebun</h3>
           <p class="text-[11px] text-slate-300">Siap diunduh dalam format PDF resmi (A4)</p>
         </div>
         <div class="flex items-center gap-2">
@@ -781,13 +864,12 @@
         </div>
       </div>
 
-      <!-- Konten Pratinjau A4 -->
       <div class="p-4 sm:p-6 overflow-y-auto bg-slate-200/70 flex-1">
-        <div id="printArea" class="bg-white max-w-[794px] mx-auto p-6 sm:p-10 shadow-md border border-slate-300 text-slate-900 space-y-6 text-xs">
+        <div id="printArea" class="bg-white max-w-[794px] mx-auto p-6 sm:p-10 shadow-md border border-slate-300 text-slate-900 space-y-5 text-xs">
           <!-- Kop Laporan -->
           <div class="border-b-2 border-palm-800 pb-4 flex justify-between items-start">
             <div>
-              <p class="text-[10px] font-bold uppercase tracking-widest text-palm-700">LAPORAN AUDIT AGRONOMI & KELAYAKAN EKSPANSI</p>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-palm-700">LAPORAN AUDIT AGRONOMI, ARUS KAS & NERACA PERKEBUNAN</p>
               <h2 id="pdfEstateTitle" class="text-xl font-display font-extrabold text-slate-900 mt-1">Kebun Sawit Mandiri Sejahtera</h2>
               <p id="pdfEstateMeta" class="text-xs text-slate-600 mt-0.5">Lokasi: Riau / Kalimantan Tengah • Tahun Tanam: 2019</p>
             </div>
@@ -797,32 +879,32 @@
             </div>
           </div>
 
-          <!-- Bab I: Ringkasan Kondisi Kebun -->
+          <!-- Bab I -->
           <div class="space-y-2">
-            <h4 class="font-bold text-sm text-palm-900 border-b border-slate-200 pb-1">I. Ringkasan Kondisi Aktual & Kinerja Operasional</h4>
-            <div id="pdfSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
-          </div>
-
-          <!-- Bab II: Hasil Audit Agronomi & Catatan -->
-          <div class="space-y-2">
-            <h4 class="font-bold text-sm text-palm-900 border-b border-slate-200 pb-1">II. Hasil Audit Agronomi & Kepatuhan ISPO/RSPO</h4>
-            <p id="pdfAuditSummaryText" class="text-slate-700 leading-relaxed"></p>
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
-              <span class="font-bold text-slate-800 block mb-1">Catatan Resmi Auditor:</span>
+            <h4 class="font-bold text-sm text-palm-900 border-b border-slate-200 pb-1">I. Ringkasan Kondisi Aktual & Hasil Audit Agronomi</h4>
+            <div id="pdfSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"></div>
+            <p id="pdfAuditSummaryText" class="text-slate-700 leading-relaxed pt-1"></p>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+              <span class="font-bold text-slate-800 block mb-0.5">Catatan Resmi Auditor:</span>
               <p id="pdfAuditorNoteText" class="text-slate-700 italic"></p>
             </div>
           </div>
 
-          <!-- Bab III: Proyeksi Pengembangan & Ekspansi -->
+          <!-- Bab II: Ringkasan Arus Kas & Neraca Tahun ke-1 -->
           <div class="space-y-2">
-            <h4 class="font-bold text-sm text-palm-900 border-b border-slate-200 pb-1">III. Rencana Anggaran & Proyeksi Pengembangan Lahan</h4>
-            <div id="pdfExpansionSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pb-2"></div>
+            <h4 class="font-bold text-sm text-palm-900 border-b border-slate-200 pb-1">II. Proyeksi Arus Kas & Neraca Keuangan (Akhir Tahun ke-1)</h4>
+            <div id="pdfFinancialStatementGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]"></div>
+          </div>
+
+          <!-- Bab III: Proyeksi Multi-Tahun -->
+          <div class="space-y-2">
+            <h4 class="font-bold text-sm text-palm-900 border-b border-slate-200 pb-1">III. Proyeksi Pengembangan Multi-Tahun</h4>
             <div class="overflow-x-auto">
               <table class="w-full border-collapse border border-slate-300 text-[11px]">
                 <thead class="bg-palm-900 text-white">
                   <tr>
                     <th class="border border-slate-300 px-2 py-1.5 text-left">Tahun</th>
-                    <th class="border border-slate-300 px-2 py-1.5 text-right">Populasi Produktif</th>
+                    <th class="border border-slate-300 px-2 py-1.5 text-right">Populasi Aktif</th>
                     <th class="border border-slate-300 px-2 py-1.5 text-right">Produksi (Ton)</th>
                     <th class="border border-slate-300 px-2 py-1.5 text-right">Laba Tanpa Ekspansi</th>
                     <th class="border border-slate-300 px-2 py-1.5 text-right">Laba Setelah Ekspansi</th>
@@ -835,15 +917,15 @@
           </div>
 
           <!-- Tanda Tangan -->
-          <div class="pt-6 flex justify-between text-center">
+          <div class="pt-4 flex justify-between text-center">
             <div class="w-48">
               <p class="text-slate-500">Disusun & Diaudit Oleh,</p>
-              <div class="h-14"></div>
-              <p class="font-bold border-t border-slate-400 pt-1">Tim Agronomi & Audit Kebun</p>
+              <div class="h-12"></div>
+              <p class="font-bold border-t border-slate-400 pt-1">Tim Agronomi & Keuangan</p>
             </div>
             <div class="w-48">
               <p class="text-slate-500">Disetujui Pemilik / Penanggung Jawab,</p>
-              <div class="h-14"></div>
+              <div class="h-12"></div>
               <p id="pdfSignOwner" class="font-bold border-t border-slate-400 pt-1">Bpk. Hendra Wijaya</p>
             </div>
           </div>
@@ -856,9 +938,6 @@
        JAVASCRIPT ENGINE
   ========================================================= -->
   <script>
-    // ---------------------------------------------------------
-    // 1. STATE GLOBAL & DATA AUDIT
-    // ---------------------------------------------------------
     const auditCriteria = [
       { id: 'c1', label: 'Legalitas Lahan & Surat Tanda Daftar Budidaya (STDB)', weight: 20, checked: true },
       { id: 'c2', label: 'Penggunaan Benih Kelapa Sawit Bersertifikat (DxP)', weight: 15, checked: true },
@@ -870,9 +949,9 @@
       { id: 'c8', label: 'Pemeliharaan Parit Drainase & Jalan Panen Antar Blok', weight: 5, checked: false }
     ];
 
-    let allocInfillPct = 70;
-    let allocLandPct = 15;
-    let allocReservePct = 15;
+    let allocInfillPct = 74;
+    let allocLandPct = 0;
+    let allocReservePct = 26;
 
     let overviewChartInstance = null;
     let auditHealthChartInstance = null;
@@ -882,11 +961,19 @@
     let aiDetectedBlocks = [];
     let latestMetrics = {};
 
-    // ---------------------------------------------------------
-    // 2. FORMATTER RUPIAH & ANGKA
-    // ---------------------------------------------------------
     function fmtRp(num) {
-      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+      const rounded = Math.round(num);
+      if (rounded < 0) {
+        return '(Rp ' + Math.abs(rounded).toLocaleString('id-ID') + ')';
+      }
+      return 'Rp ' + rounded.toLocaleString('id-ID');
+    }
+
+    function fmtNumAccounting(num) {
+      const rounded = Math.round(num);
+      if (rounded === 0) return '0';
+      if (rounded < 0) return '(' + Math.abs(rounded).toLocaleString('id-ID') + ')';
+      return rounded.toLocaleString('id-ID');
     }
 
     function fmtJuta(numRp) {
@@ -897,9 +984,6 @@
       return 'Rp ' + jt.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' Jt';
     }
 
-    // ---------------------------------------------------------
-    // 3. NAVIGASI TAB
-    // ---------------------------------------------------------
     function switchTab(tabNum) {
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       document.getElementById('tabContent-' + tabNum).classList.remove('hidden');
@@ -918,9 +1002,6 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // 4. SINKRONISASI INPUT & SLIDER
-    // ---------------------------------------------------------
     function syncFromInput(key, val) {
       const num = parseFloat(val) || 0;
       const sliderMap = {
@@ -1002,13 +1083,18 @@
       document.getElementById('sliderTbsPrice').value = 2650;
       document.getElementById('inputMaintMonthlyJt').value = 3;
       document.getElementById('sliderMaintMonthlyJt').value = 3;
-      syncCapexFromJt(75);
+      document.getElementById('inputAdminYearlyJt').value = 7.5;
+      document.getElementById('inputEquipJt').value = 6.08;
+      document.getElementById('inputInvFertJt').value = 4.5;
+      allocInfillPct = 74;
+      allocLandPct = 0;
+      allocReservePct = 26;
+      document.getElementById('sliderAllocInfill').value = 74;
+      document.getElementById('sliderAllocLand').value = 0;
+      syncCapexFromJt(100);
       recalculateAll();
     }
 
-    // ---------------------------------------------------------
-    // 5. KALKULASI UTAMA REAL-TIME
-    // ---------------------------------------------------------
     function recalculateAll() {
       const area = Math.max(0.1, parseFloat(document.getElementById('inputArea').value) || 0.1);
       const trees = Math.max(1, parseInt(document.getElementById('inputTrees').value, 10) || 1);
@@ -1025,13 +1111,11 @@
       document.getElementById('costPerTreeBadge').textContent =
         `Biaya Rawat: Rp ${maintMonthlyJt.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Jt/bln (≈ ${fmtRp(costPerTreeMonth)}/pokok)`;
 
-      // Kerapatan & Kapasitas
       const actualDensity = trees / area;
       const optimalTrees = Math.round(area * stdDensity);
       const missingTrees = Math.max(0, optimalTrees - trees);
       const densityPct = Math.min(100, (trees / Math.max(1, optimalTrees)) * 100);
 
-      // Produksi & Keuangan Aktual
       const monthlyKg = trees * yieldPerTree;
       const monthlyTon = monthlyKg / 1000;
       const yearlyTon = monthlyTon * 12;
@@ -1039,12 +1123,11 @@
       const netYearlyRp = grossYearlyRp - maintYearlyRp;
       const marginPct = grossYearlyRp > 0 ? Math.round((netYearlyRp / grossYearlyRp) * 100) : 0;
 
-      // Potensi Optimal & Opportunity Loss
       const optYearlyTon = (optimalTrees * yieldPerTree * 12) / 1000;
       const optGrossYearlyRp = optYearlyTon * 1000 * tbsPrice;
       const oppLossRp = Math.max(0, optGrossYearlyRp - grossYearlyRp);
 
-      // Update Banner & KPI Tab 1
+      // Update Tab 1
       const banner = document.getElementById('agronomyBanner');
       if (missingTrees > 0) {
         banner.className = 'bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
@@ -1085,21 +1168,27 @@
           ? `Menutup kekosongan ${missingTrees.toLocaleString('id-ID')} batang berpotensi meningkatkan kapasitas produksi hingga ${multRatio}× pada luas lahan yang sama.`
           : `Populasi lahan saat ini sudah penuh sesuai standar GAP ${stdDensity} pokok/Ha.`;
 
-      // Update Grafik Tab 1
-      updateOverviewChart(grossYearlyRp / 1e6, maintYearlyRp / 1e6, Math.max(0, netYearlyRp) / 1e6, optGrossYearlyRp / 1e6, (maintYearlyRp * Math.max(1, optimalTrees / trees)) / 1e6);
+      updateOverviewChart(
+        grossYearlyRp / 1e6,
+        maintYearlyRp / 1e6,
+        Math.max(0, netYearlyRp) / 1e6,
+        optGrossYearlyRp / 1e6,
+        (maintYearlyRp * Math.max(1, optimalTrees / trees)) / 1e6
+      );
 
-      // Update Peta Blok Tab 1
       renderBlockMap();
-
-      // Update Audit Tab 3
       renderAuditSection(trees, missingTrees, densityPct);
 
       // ---------------------------------------------------------
-      // SIMULASI PENGEMBANGAN & EKSPANSI (TAB 4 - 100% SWADANA)
+      // SIMULASI MODAL, ARUS KAS KUARTALAN & NERACA (TAB 4)
       // ---------------------------------------------------------
       const capexRp = Math.max(0, parseFloat(document.getElementById('inputCapexFull').value) || 0);
       const infillCost = Math.max(1000, parseFloat(document.getElementById('inputInfillCost').value) || 120000);
       const newLandCostRp = Math.max(1_000_000, (parseFloat(document.getElementById('inputNewLandCostJt').value) || 45) * 1_000_000);
+      const adminYearlyRp = Math.max(0, (parseFloat(document.getElementById('inputAdminYearlyJt').value) || 0) * 1_000_000);
+      const equipCapexRp = Math.max(0, (parseFloat(document.getElementById('inputEquipJt').value) || 0) * 1_000_000);
+      const invFertRp = Math.max(0, (parseFloat(document.getElementById('inputInvFertJt').value) || 0) * 1_000_000);
+
       const tbmYears = parseInt(document.getElementById('inputTbmYears').value, 10) || 3;
       const horizonYears = parseInt(document.getElementById('inputHorizonYears').value, 10) || 10;
 
@@ -1112,36 +1201,153 @@
       document.getElementById('allocReserveLabel').textContent = `${allocReservePct}% (${fmtJuta(budgetReserve)})`;
       document.getElementById('reserveBarFill').style.width = `${allocReservePct}%`;
 
-      // Hitung tambahan pokok sisip & lahan baru
       const rawInfillTrees = Math.floor(budgetInfill / infillCost);
       const actualInfillTrees = Math.min(missingTrees, rawInfillTrees);
-      const unusedInfillBudget = Math.max(0, budgetInfill - actualInfillTrees * infillCost);
+      const actualInfillCapexRp = actualInfillTrees * infillCost;
+      const unusedInfillBudget = Math.max(0, budgetInfill - actualInfillCapexRp);
 
-      // Jika dana sisip berlebih karena lahan sudah penuh, alihkan ke lahan baru
       const effectiveLandBudget = budgetLand + unusedInfillBudget;
       const costPerHaWithPlanting = newLandCostRp + stdDensity * infillCost;
       const addedNewHa = +(effectiveLandBudget / costPerHaWithPlanting).toFixed(2);
       const addedNewLandTrees = Math.round(addedNewHa * stdDensity);
+      const actualNewLandCapexRp = addedNewHa * costPerHaWithPlanting;
 
       const totalAddedTrees = actualInfillTrees + addedNewLandTrees;
       const finalTotalTrees = trees + totalAddedTrees;
       const finalTotalArea = +(area + addedNewHa).toFixed(2);
 
-      // Proyeksi Tahunan
+      // =========================================================
+      // PERHITUNGAN ARUS KAS KUARTALAN TAHUN KE-1 (PSAK)
+      // =========================================================
+      const qRev = grossYearlyRp / 4;
+      const qMaint = maintYearlyRp / 4;
+      // Pembagian biaya admin & legalitas STDB (Q1 lebih besar karena pengurusan legalitas awal)
+      const qAdmin = [
+        Math.round(adminYearlyRp * (2.5 / 7.5)),
+        Math.round(adminYearlyRp * (1.5 / 7.5)),
+        Math.round(adminYearlyRp * (1.5 / 7.5)),
+        adminYearlyRp - (Math.round(adminYearlyRp * (2.5 / 7.5)) + Math.round(adminYearlyRp * (1.5 / 7.5)) * 2)
+      ];
+
+      const qOpCash = [
+        qRev - qMaint - qAdmin[0],
+        qRev - qMaint - qAdmin[1],
+        qRev - qMaint - qAdmin[2],
+        qRev - qMaint - qAdmin[3]
+      ];
+      const totalOpCashY1 = qOpCash.reduce((a, b) => a + b, 0);
+
+      // Arus Kas Investasi (Kapitalisasi TBM & Buka Lahan di Q1 74.4% dan Q2 25.6%, Peralatan di Q1)
+      const totalBioCapexRp = actualInfillCapexRp + actualNewLandCapexRp;
+      const bioQ1 = Math.round(totalBioCapexRp * 0.744);
+      const bioQ2 = totalBioCapexRp - bioQ1;
+
+      const qInvBio = [-bioQ1, -bioQ2, 0, 0];
+      const qInvEquip = [-equipCapexRp, 0, 0, 0];
+      const qInvCash = [
+        qInvBio[0] + qInvEquip[0],
+        qInvBio[1] + qInvEquip[1],
+        0,
+        0
+      ];
+      const totalInvCashY1 = qInvCash.reduce((a, b) => a + b, 0);
+
+      // Arus Kas Pendanaan (Setoran Modal Swadana di Q1)
+      const qFinCash = [capexRp, 0, 0, 0];
+      const totalFinCashY1 = capexRp;
+
+      // Net Change & Saldo Kas Kuartalan
+      const qNetChange = [
+        qOpCash[0] + qInvCash[0] + qFinCash[0],
+        qOpCash[1] + qInvCash[1] + qFinCash[1],
+        qOpCash[2] + qInvCash[2] + qFinCash[2],
+        qOpCash[3] + qInvCash[3] + qFinCash[3]
+      ];
+      const qBegCash = [0];
+      const qEndCash = [];
+      for (let i = 0; i < 4; i++) {
+        const endVal = qBegCash[i] + qNetChange[i];
+        qEndCash.push(endVal);
+        if (i < 3) qBegCash.push(endVal);
+      }
+      const endingCashY1 = qEndCash[3];
+
+      renderCashFlowTable({
+        qRev, grossYearlyRp,
+        qMaint, maintYearlyRp,
+        qAdmin, adminYearlyRp,
+        qOpCash, totalOpCashY1,
+        qInvBio, totalBioCapexRp,
+        qInvEquip, equipCapexRp,
+        qInvCash, totalInvCashY1,
+        qFinCash, totalFinCashY1,
+        qNetChange,
+        qBegCash, qEndCash, endingCashY1,
+        actualInfillTrees, addedNewHa
+      });
+
+      // =========================================================
+      // PERHITUNGAN NERACA KEUANGAN AKHIR TAHUN KE-1 (PSAK 69)
+      // =========================================================
+      // Aset Lancar
+      const cashAsset = endingCashY1;
+      const inventoryAsset = invFertRp;
+      const totalCurrentAssets = cashAsset + inventoryAsset;
+
+      // Aset Tidak Lancar
+      const tbmAsset = totalBioCapexRp; // Kapitalisasi TBM & lahan baru
+      const equipGross = equipCapexRp;
+      const accumDepr = Math.round(equipGross * 0.20); // Penyusutan 20%/thn (masa manfaat 5 thn)
+      const totalNonCurrentAssets = tbmAsset + equipGross - accumDepr;
+
+      const totalAssets = totalCurrentAssets + totalNonCurrentAssets;
+
+      // Kewajiban & Ekuitas
+      // Jika kas akhir negatif (modal kurang), selisihnya tercatat sebagai Utang Pemegang Saham / Talangan Modal Kerja agar neraca tetap real & seimbang
+      const shareholderLoan = cashAsset < 0 ? Math.abs(cashAsset) : 0;
+      const adjustedCashAsset = Math.max(0, cashAsset);
+      const adjustedTotalCurrentAssets = adjustedCashAsset + inventoryAsset;
+      const adjustedTotalAssets = adjustedTotalCurrentAssets + totalNonCurrentAssets;
+
+      const paidInCapital = capexRp;
+      // Laba Tahun Berjalan = (Pendapatan - Biaya Rawat - Biaya Admin + Persediaan Pupuk Akhir - Penyusutan Peralatan)
+      const netIncomeY1 = grossYearlyRp - maintYearlyRp - adminYearlyRp + inventoryAsset - accumDepr;
+      const totalEquity = paidInCapital + netIncomeY1;
+      const totalLiabAndEquity = shareholderLoan + totalEquity;
+
+      renderBalanceSheetTable({
+        adjustedCashAsset,
+        inventoryAsset,
+        adjustedTotalCurrentAssets,
+        tbmAsset,
+        totalAddedTrees,
+        equipGross,
+        accumDepr,
+        totalNonCurrentAssets,
+        adjustedTotalAssets,
+        shareholderLoan,
+        paidInCapital,
+        netIncomeY1,
+        totalEquity,
+        totalLiabAndEquity
+      });
+
+      // =========================================================
+      // PROYEKSI MULTI-TAHUN
+      // =========================================================
       const labels = [];
       const baseNetSeries = [];
       const expNetSeries = [];
       const cumCashSeries = [];
       const tableRows = [];
 
-      let cumulativeNetFlow = -capexRp;
+      let cumulativeNetFlow = -totalBioCapexRp - equipCapexRp;
       let bepYearExact = null;
       let totalProfitHorizon = 0;
 
       for (let yr = 1; yr <= horizonYears; yr++) {
         labels.push('Thn ' + yr);
 
-        // Kurva kematangan produksi pohon baru setelah masa TBM
         let maturityFactor = 0;
         if (yr > tbmYears) {
           const prodAge = yr - tbmYears;
@@ -1153,9 +1359,8 @@
         const yrTon = (totalProdTrees * yieldPerTree * 12) / 1000;
         const yrGrossRp = yrTon * 1000 * tbsPrice;
 
-        // Biaya perawatan naik proporsional terhadap total pokok aktif
         const scaleMaint = maintYearlyRp * (totalProdTrees / trees);
-        const yrNetRp = yrGrossRp - scaleMaint;
+        const yrNetRp = yrGrossRp - scaleMaint - adminYearlyRp;
 
         const prevCum = cumulativeNetFlow;
         cumulativeNetFlow += yrNetRp;
@@ -1166,7 +1371,7 @@
           bepYearExact = (yr - 1) + fraction;
         }
 
-        baseNetSeries.push(+(netYearlyRp / 1e6).toFixed(2));
+        baseNetSeries.push(+((netYearlyRp - adminYearlyRp) / 1e6).toFixed(2));
         expNetSeries.push(+(yrNetRp / 1e6).toFixed(2));
         cumCashSeries.push(+(cumulativeNetFlow / 1e6).toFixed(2));
 
@@ -1174,7 +1379,7 @@
           yr,
           totalProdTrees,
           yrTon,
-          baseNetRp: netYearlyRp,
+          baseNetRp: netYearlyRp - adminYearlyRp,
           yrNetRp,
           cumulativeNetFlow
         });
@@ -1182,28 +1387,218 @@
 
       document.getElementById('expAddedTrees').textContent = `+${totalAddedTrees.toLocaleString('id-ID')} Pkk`;
       document.getElementById('expTotalTrees').textContent = `Total menjadi ${finalTotalTrees.toLocaleString('id-ID')} pokok`;
-      document.getElementById('expTotalArea').textContent = `${finalTotalArea.toLocaleString('id-ID')} Ha`;
-      document.getElementById('expAddedArea').textContent = `Ekspansi +${addedNewHa.toLocaleString('id-ID')} Ha baru`;
+      document.getElementById('expEndingCashY1').textContent = fmtJuta(endingCashY1);
+      document.getElementById('expAddedArea').textContent = `Luas akhir ${finalTotalArea.toLocaleString('id-ID')} Ha`;
       document.getElementById('expBepYears').textContent =
-        capexRp === 0 ? '0 Thn' : (bepYearExact ? `${bepYearExact.toFixed(1)} Thn` : `> ${horizonYears} Thn`);
-      document.getElementById('expCumProfit').textContent = fmtJuta(totalProfitHorizon);
-      document.getElementById('expHorizonLabel').textContent = `100% milik sendiri (${horizonYears} thn)`;
+        (totalBioCapexRp + equipCapexRp) === 0 ? '0 Thn' : (bepYearExact ? `${bepYearExact.toFixed(1)} Thn` : `> ${horizonYears} Thn`);
+      document.getElementById('expTotalAssetsY1').textContent = fmtJuta(adjustedTotalAssets);
+      document.getElementById('expHorizonLabel').textContent = `Neraca seimbang 100%`;
 
       updateExpansionChart(labels, baseNetSeries, expNetSeries, cumCashSeries);
 
-      // Simpan ringkasan untuk laporan PDF & CSV
       latestMetrics = {
         area, trees, stdDensity, yieldPerTree, tbsPrice, maintMonthlyJt, maintMonthlyRp, maintYearlyRp,
         actualDensity, optimalTrees, missingTrees, densityPct,
         monthlyTon, yearlyTon, grossYearlyRp, netYearlyRp, oppLossRp,
         capexRp, actualInfillTrees, addedNewHa, totalAddedTrees, finalTotalTrees, finalTotalArea,
-        bepYearExact, totalProfitHorizon, horizonYears, tbmYears, tableRows
+        bepYearExact, totalProfitHorizon, horizonYears, tbmYears, tableRows,
+        endingCashY1, totalOpCashY1, totalInvCashY1, totalFinCashY1,
+        adjustedCashAsset, inventoryAsset, adjustedTotalCurrentAssets,
+        tbmAsset, equipGross, accumDepr, totalNonCurrentAssets, adjustedTotalAssets,
+        shareholderLoan, paidInCapital, netIncomeY1, totalEquity, totalLiabAndEquity
       };
     }
 
-    // ---------------------------------------------------------
-    // 6. GRAFIK CHART.JS
-    // ---------------------------------------------------------
+    function renderCashFlowTable(cf) {
+      const tbody = document.getElementById('cashFlowTableBody');
+      tbody.innerHTML = `
+        <tr class="bg-slate-100 font-bold text-slate-800">
+          <td colspan="6" class="py-2 px-3">A. ARUS KAS DARI AKTIVITAS OPERASI</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3 pl-6 text-slate-700">Penerimaan Penjualan TBS (${(latestMetrics.yearlyTon / 4 || 9).toFixed(2)} Ton/Kuartal)</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qRev)}</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qRev)}</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qRev)}</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qRev)}</td>
+          <td class="py-2 px-3 text-right font-semibold">${fmtNumAccounting(cf.grossYearlyRp)}</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3 pl-6 text-slate-700">Pembayaran Biaya Perawatan Kebun Eksisting</td>
+          <td class="py-2 px-3 text-right text-rose-700">${fmtNumAccounting(-cf.qMaint)}</td>
+          <td class="py-2 px-3 text-right text-rose-700">${fmtNumAccounting(-cf.qMaint)}</td>
+          <td class="py-2 px-3 text-right text-rose-700">${fmtNumAccounting(-cf.qMaint)}</td>
+          <td class="py-2 px-3 text-right text-rose-700">${fmtNumAccounting(-cf.qMaint)}</td>
+          <td class="py-2 px-3 text-right font-semibold text-rose-700">${fmtNumAccounting(-cf.maintYearlyRp)}</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3 pl-6 text-slate-700">Biaya Administrasi, Pajak & Legalitas STDB</td>
+          <td class="py-2 px-3 text-right text-rose-700">${fmtNumAccounting(-cf.qAdmin[0])}</td>
+          <td class="py-2 px-3 text-right text-rose-700">${fmtNumAccounting(-cf.qAdmin[1])}</td>
+          <td class="py-2 px-3 text-right text-rose-700">${fmtNumAccounting(-cf.qAdmin[2])}</td>
+          <td class="py-2 px-3 text-right text-rose-700">${fmtNumAccounting(-cf.qAdmin[3])}</td>
+          <td class="py-2 px-3 text-right font-semibold text-rose-700">${fmtNumAccounting(-cf.adminYearlyRp)}</td>
+        </tr>
+        <tr class="bg-emerald-50/70 font-bold text-palm-900">
+          <td class="py-2 px-3">Arus Kas Bersih dari Aktivitas Operasi (A)</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qOpCash[0])}</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qOpCash[1])}</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qOpCash[2])}</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qOpCash[3])}</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.totalOpCashY1)}</td>
+        </tr>
+
+        <tr class="bg-slate-100 font-bold text-slate-800">
+          <td colspan="6" class="py-2 px-3">B. ARUS KAS DARI AKTIVITAS INVESTASI (KAPITALISASI ASET TBM)</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3 pl-6 text-slate-700">Pembelian Bibit DxP, Sisip Tanam (${cf.actualInfillTrees} Pkk) & Lahan Baru (${cf.addedNewHa} Ha)</td>
+          <td class="py-2 px-3 text-right text-rose-700">${fmtNumAccounting(cf.qInvBio[0])}</td>
+          <td class="py-2 px-3 text-right text-rose-700">${fmtNumAccounting(cf.qInvBio[1])}</td>
+          <td class="py-2 px-3 text-right">0</td>
+          <td class="py-2 px-3 text-right">0</td>
+          <td class="py-2 px-3 text-right font-semibold text-rose-700">${fmtNumAccounting(-cf.totalBioCapexRp)}</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3 pl-6 text-slate-700">Pembelian Peralatan Panen, Semprot & GPS Audit</td>
+          <td class="py-2 px-3 text-right text-rose-700">${fmtNumAccounting(cf.qInvEquip[0])}</td>
+          <td class="py-2 px-3 text-right">0</td>
+          <td class="py-2 px-3 text-right">0</td>
+          <td class="py-2 px-3 text-right">0</td>
+          <td class="py-2 px-3 text-right font-semibold text-rose-700">${fmtNumAccounting(-cf.equipCapexRp)}</td>
+        </tr>
+        <tr class="bg-amber-50/70 font-bold text-amber-950">
+          <td class="py-2 px-3">Arus Kas Bersih dari Aktivitas Investasi (B)</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qInvCash[0])}</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qInvCash[1])}</td>
+          <td class="py-2 px-3 text-right">0</td>
+          <td class="py-2 px-3 text-right">0</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.totalInvCashY1)}</td>
+        </tr>
+
+        <tr class="bg-slate-100 font-bold text-slate-800">
+          <td colspan="6" class="py-2 px-3">C. ARUS KAS DARI AKTIVITAS PENDANAAN</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3 pl-6 text-slate-700">Setoran Modal Awal Pemilik (100% Swadana)</td>
+          <td class="py-2 px-3 text-right text-palm-700 font-semibold">${fmtNumAccounting(cf.qFinCash[0])}</td>
+          <td class="py-2 px-3 text-right">0</td>
+          <td class="py-2 px-3 text-right">0</td>
+          <td class="py-2 px-3 text-right">0</td>
+          <td class="py-2 px-3 text-right text-palm-700 font-semibold">${fmtNumAccounting(cf.totalFinCashY1)}</td>
+        </tr>
+
+        <tr class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-300">
+          <td class="py-2 px-3">Kenaikan / (Penurunan) Kas Bersih (A + B + C)</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qNetChange[0])}</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qNetChange[1])}</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qNetChange[2])}</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qNetChange[3])}</td>
+          <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.endingCashY1)}</td>
+        </tr>
+        <tr class="text-slate-600">
+          <td class="py-1.5 px-3">Saldo Kas Awal Periode</td>
+          <td class="py-1.5 px-3 text-right">${fmtNumAccounting(cf.qBegCash[0])}</td>
+          <td class="py-1.5 px-3 text-right">${fmtNumAccounting(cf.qBegCash[1])}</td>
+          <td class="py-1.5 px-3 text-right">${fmtNumAccounting(cf.qBegCash[2])}</td>
+          <td class="py-1.5 px-3 text-right">${fmtNumAccounting(cf.qBegCash[3])}</td>
+          <td class="py-1.5 px-3 text-right">0</td>
+        </tr>
+        <tr class="bg-palm-900 text-white font-extrabold">
+          <td class="py-2.5 px-3 rounded-bl-xl">SALDO KAS AKHIR PERIODE (RP)</td>
+          <td class="py-2.5 px-3 text-right">${fmtNumAccounting(cf.qEndCash[0])}</td>
+          <td class="py-2.5 px-3 text-right">${fmtNumAccounting(cf.qEndCash[1])}</td>
+          <td class="py-2.5 px-3 text-right">${fmtNumAccounting(cf.qEndCash[2])}</td>
+          <td class="py-2.5 px-3 text-right">${fmtNumAccounting(cf.qEndCash[3])}</td>
+          <td class="py-2.5 px-3 text-right rounded-br-xl text-amber-300">${fmtNumAccounting(cf.endingCashY1)}</td>
+        </tr>
+      `;
+    }
+
+    function renderBalanceSheetTable(bs) {
+      document.getElementById('balanceSheetAssetsBody').innerHTML = `
+        <tr class="bg-slate-100 font-bold text-slate-800">
+          <td colspan="2" class="py-2 px-3.5">Aset Lancar</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3.5 pl-6 text-slate-700">Kas dan Setara Kas di Rekening</td>
+          <td class="py-2 px-3.5 text-right font-semibold">${fmtRp(bs.adjustedCashAsset)}</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3.5 pl-6 text-slate-700">Persediaan Pupuk & Sarana Produksi</td>
+          <td class="py-2 px-3.5 text-right font-semibold">${fmtRp(bs.inventoryAsset)}</td>
+        </tr>
+        <tr class="bg-slate-50 font-bold text-slate-900">
+          <td class="py-2 px-3.5">Total Aset Lancar</td>
+          <td class="py-2 px-3.5 text-right">${fmtRp(bs.adjustedTotalCurrentAssets)}</td>
+        </tr>
+
+        <tr class="bg-slate-100 font-bold text-slate-800">
+          <td colspan="2" class="py-2 px-3.5">Aset Tidak Lancar (PSAK 69 — Agrikultur)</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3.5 pl-6 text-slate-700">Tanaman Belum Menghasilkan (TBM - ${bs.totalAddedTrees} Pkk)</td>
+          <td class="py-2 px-3.5 text-right font-semibold">${fmtRp(bs.tbmAsset)}</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3.5 pl-6 text-slate-700">Peralatan & Perlengkapan Kebun</td>
+          <td class="py-2 px-3.5 text-right font-semibold">${fmtRp(bs.equipGross)}</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3.5 pl-6 text-slate-700">Akumulasi Penyusutan Peralatan (20%/thn)</td>
+          <td class="py-2 px-3.5 text-right text-rose-700">${fmtRp(-bs.accumDepr)}</td>
+        </tr>
+        <tr class="bg-slate-50 font-bold text-slate-900">
+          <td class="py-2 px-3.5">Total Aset Tidak Lancar</td>
+          <td class="py-2 px-3.5 text-right">${fmtRp(bs.totalNonCurrentAssets)}</td>
+        </tr>
+
+        <tr class="bg-palm-900 text-white font-extrabold">
+          <td class="py-2.5 px-3.5">TOTAL AKTIVA</td>
+          <td class="py-2.5 px-3.5 text-right text-amber-300">${fmtRp(bs.adjustedTotalAssets)}</td>
+        </tr>
+      `;
+
+      document.getElementById('balanceSheetLiabEqBody').innerHTML = `
+        <tr class="bg-slate-100 font-bold text-slate-800">
+          <td colspan="2" class="py-2 px-3.5">Kewajiban (Liabilitas)</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3.5 pl-6 text-slate-700">Utang Usaha / Pemasok Pupuk</td>
+          <td class="py-2 px-3.5 text-right font-semibold">Rp 0</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3.5 pl-6 text-slate-700">${bs.shareholderLoan > 0 ? 'Talangan Modal Kerja Pemilik (Defisit Kas)' : 'Utang Bank / Pihak Ketiga'}</td>
+          <td class="py-2 px-3.5 text-right font-semibold">${fmtRp(bs.shareholderLoan)}</td>
+        </tr>
+        <tr class="bg-slate-50 font-bold text-slate-900">
+          <td class="py-2 px-3.5">Total Kewajiban</td>
+          <td class="py-2 px-3.5 text-right">${fmtRp(bs.shareholderLoan)}</td>
+        </tr>
+
+        <tr class="bg-slate-100 font-bold text-slate-800">
+          <td colspan="2" class="py-2 px-3.5">Ekuitas (Modal Pemilik)</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3.5 pl-6 text-slate-700">Modal Disetor Pemilik (100% Swadana)</td>
+          <td class="py-2 px-3.5 text-right font-semibold">${fmtRp(bs.paidInCapital)}</td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3.5 pl-6 text-slate-700">Laba Tahun Berjalan (Setelah Penyusutan)</td>
+          <td class="py-2 px-3.5 text-right font-semibold text-palm-700">${fmtRp(bs.netIncomeY1)}</td>
+        </tr>
+        <tr class="bg-slate-50 font-bold text-slate-900">
+          <td class="py-2 px-3.5">Total Ekuitas</td>
+          <td class="py-2 px-3.5 text-right">${fmtRp(bs.totalEquity)}</td>
+        </tr>
+      `;
+
+      document.getElementById('balanceSheetTotalFooter').innerHTML = `
+        <span>TOTAL PASIVA (KEWAJIBAN + EKUITAS)</span>
+        <span class="text-amber-300">${fmtRp(bs.totalLiabAndEquity)}</span>
+      `;
+    }
+
     function updateOverviewChart(actGross, actMaint, actNet, optGross, optMaint) {
       const ctx = document.getElementById('overviewChart').getContext('2d');
       const optNet = Math.max(0, optGross - optMaint);
@@ -1284,9 +1679,6 @@
       });
     }
 
-    // ---------------------------------------------------------
-    // 7. PETA BLOK INTERAKTIF (TAB 1)
-    // ---------------------------------------------------------
     function renderBlockMap() {
       const area = Math.max(0.1, parseFloat(document.getElementById('inputArea').value) || 6);
       const trees = Math.max(1, parseInt(document.getElementById('inputTrees').value, 10) || 200);
@@ -1322,7 +1714,6 @@
         const healthyCount = Math.round(blockTrees * 0.85);
         const lowNutrCount = blockTrees - healthyCount;
 
-        // Visual maksimal 48 titik representatif per kartu blok agar tetap ringan & jelas
         const visualSlots = Math.min(48, capPerBlock);
         const ratio = visualSlots / capPerBlock;
         const visHealthy = Math.round(healthyCount * ratio);
@@ -1353,9 +1744,6 @@
       }
     }
 
-    // ---------------------------------------------------------
-    // 8. PEMETAAN VISUAL AI & PEMISAHAN TERBLOK (TAB 2)
-    // ---------------------------------------------------------
     function handlePhotoDrop(e) {
       e.preventDefault();
       e.currentTarget.classList.remove('border-palm-600', 'bg-palm-50/60');
@@ -1387,13 +1775,11 @@
     }
 
     function loadSampleAerialPhoto() {
-      // Membuat citra udara sintetis lahan kebun sawit untuk simulasi cepat
       const tempCanvas = document.createElement('canvas');
       tempCanvas.width = 800;
       tempCanvas.height = 460;
       const tctx = tempCanvas.getContext('2d');
 
-      // Tekstur tanah & semak alami
       tctx.fillStyle = '#3f5232';
       tctx.fillRect(0, 0, 800, 460);
 
@@ -1404,7 +1790,6 @@
         tctx.fill();
       }
 
-      // Tajuk sawit tersebar
       for (let r = 35; r < 430; r += 44) {
         for (let c = 40; c < 760; c += 46) {
           if (Math.random() > 0.42) {
@@ -1446,7 +1831,6 @@
       const blockCount = Math.min(16, Math.max(2, parseInt(document.getElementById('aiBlockCount').value, 10) || 6));
       const prefix = (document.getElementById('aiBlockPrefix').value || 'BLOK-').trim();
 
-      // Latar belakang: foto lahan yang diunggah atau kanvas topografi hijau
       ctx.clearRect(0, 0, w, h);
       if (currentAiImage) {
         ctx.drawImage(currentAiImage, 0, 0, w, h);
@@ -1460,7 +1844,6 @@
         ctx.fillRect(0, 0, w, h);
       }
 
-      // Hitung tata letak grid blok
       const cols = Math.ceil(Math.sqrt(blockCount * (w / h)));
       const rows = Math.ceil(blockCount / cols);
       const pad = 28;
@@ -1491,14 +1874,12 @@
 
         aiDetectedBlocks.push({ code: blockCode, area: areaPerBlock, trees: blkTrees, empty: blkEmpty });
 
-        // Kotak batas blok
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 2.5;
         ctx.setLineDash([8, 4]);
         ctx.strokeRect(x + 4, y + 4, cellW - 8, cellH - 8);
         ctx.setLineDash([]);
 
-        // Gambar titik pohon & titik kosong di dalam blok
         const subCols = 8;
         const subRows = 5;
         const totalMarkers = subCols * subRows;
@@ -1522,14 +1903,12 @@
           }
         }
 
-        // Badge nama blok di pojok kiri atas blok
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
         ctx.fillRect(x + 8, y + 8, 124, 22);
         ctx.fillStyle = '#fbbf24';
         ctx.font = 'bold 11px Inter, sans-serif';
         ctx.fillText(`${blockCode} • ${areaPerBlock.toFixed(1)} Ha`, x + 14, y + 23);
 
-        // Kartu detail bawah
         const card = document.createElement('div');
         card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs';
         card.innerHTML = `
@@ -1542,7 +1921,6 @@
         cardsGrid.appendChild(card);
       }
 
-      // Footer legenda di dalam kanvas
       ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
       ctx.fillRect(0, h - 28, w, 28);
       ctx.fillStyle = '#f8fafc';
@@ -1565,9 +1943,6 @@
       link.click();
     }
 
-    // ---------------------------------------------------------
-    // 9. AUDIT AGRONOMI & KEPATUHAN (TAB 3)
-    // ---------------------------------------------------------
     function renderAuditSection(trees, missingTrees, densityPct) {
       const container = document.getElementById('auditChecklistContainer');
       container.innerHTML = '';
@@ -1642,10 +2017,7 @@
       recalculateAll();
     }
 
-    // ---------------------------------------------------------
-    // 10. PENYIMPANAN SKENARIO KUSTOM (LOCALSTORAGE)
-    // ---------------------------------------------------------
-    const STORAGE_KEY = 'sawitpro_custom_scenarios_v1';
+    const STORAGE_KEY = 'sawitpro_custom_scenarios_v2';
 
     function refreshScenarioDropdown() {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -1687,6 +2059,9 @@
         tbsPrice: document.getElementById('inputTbsPrice').value,
         maintMonthlyJt: document.getElementById('inputMaintMonthlyJt').value,
         capexJt: document.getElementById('inputCapexJt').value,
+        adminYearlyJt: document.getElementById('inputAdminYearlyJt').value,
+        equipJt: document.getElementById('inputEquipJt').value,
+        invFertJt: document.getElementById('inputInvFertJt').value,
         allocInfillPct,
         allocLandPct
       };
@@ -1723,8 +2098,12 @@
       syncFromInput('maintMonthlyJt', s.maintMonthlyJt);
       syncCapexFromJt(s.capexJt);
 
-      allocInfillPct = s.allocInfillPct ?? 70;
-      allocLandPct = s.allocLandPct ?? 15;
+      document.getElementById('inputAdminYearlyJt').value = s.adminYearlyJt ?? 7.5;
+      document.getElementById('inputEquipJt').value = s.equipJt ?? 6.08;
+      document.getElementById('inputInvFertJt').value = s.invFertJt ?? 4.5;
+
+      allocInfillPct = s.allocInfillPct ?? 74;
+      allocLandPct = s.allocLandPct ?? 0;
       allocReservePct = Math.max(0, 100 - allocInfillPct - allocLandPct);
       document.getElementById('sliderAllocInfill').value = allocInfillPct;
       document.getElementById('sliderAllocLand').value = allocLandPct;
@@ -1741,9 +2120,6 @@
       refreshScenarioDropdown();
     }
 
-    // ---------------------------------------------------------
-    // 11. PRATINJAU A4, DOWNLOAD PDF & EKSPOR CSV
-    // ---------------------------------------------------------
     function openPdfPreview() {
       const m = latestMetrics;
       const estateName = document.getElementById('estateName').value || 'Kebun Sawit';
@@ -1758,21 +2134,21 @@
       document.getElementById('pdfSignOwner').textContent = owner;
 
       document.getElementById('pdfSummaryGrid').innerHTML = `
-        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded">
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded">
           <span class="text-[10px] text-slate-500 block">Luas & Populasi</span>
           <strong class="text-xs">${m.area} Ha / ${m.trees.toLocaleString('id-ID')} Pokok</strong>
         </div>
-        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded">
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded">
           <span class="text-[10px] text-slate-500 block">Kerapatan Tanam</span>
           <strong class="text-xs">${m.actualDensity.toFixed(1)} pkk/Ha (${m.densityPct.toFixed(1)}%)</strong>
         </div>
-        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded">
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded">
           <span class="text-[10px] text-slate-500 block">Produksi & Harga TBS</span>
           <strong class="text-xs">${m.yearlyTon.toFixed(2)} Ton/thn @ ${fmtRp(m.tbsPrice)}/kg</strong>
         </div>
-        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded">
-          <span class="text-[10px] text-slate-500 block">Arus Kas Bersih / Thn</span>
-          <strong class="text-xs text-palm-700">${fmtJuta(m.netYearlyRp)}</strong>
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded">
+          <span class="text-[10px] text-slate-500 block">Arus Kas Operasi Thn-1</span>
+          <strong class="text-xs text-palm-700">${fmtRp(m.totalOpCashY1)}</strong>
         </div>
       `;
 
@@ -1783,22 +2159,24 @@
       document.getElementById('pdfAuditorNoteText').textContent =
         document.getElementById('auditorNotes').value || '-';
 
-      document.getElementById('pdfExpansionSummary').innerHTML = `
-        <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded">
-          <span class="text-[10px] text-emerald-800 block">Modal Mandiri</span>
-          <strong class="text-xs">${fmtJuta(m.capexRp)}</strong>
+      document.getElementById('pdfFinancialStatementGrid').innerHTML = `
+        <div class="border border-slate-300 rounded p-2.5 space-y-1">
+          <p class="font-bold text-palm-900 border-b border-slate-200 pb-1">Ringkasan Arus Kas Tahun ke-1</p>
+          <div class="flex justify-between"><span>Arus Kas Operasi (A):</span><strong>${fmtRp(m.totalOpCashY1)}</strong></div>
+          <div class="flex justify-between"><span>Arus Kas Investasi TBM (B):</span><strong>${fmtRp(m.totalInvCashY1)}</strong></div>
+          <div class="flex justify-between"><span>Setoran Modal Swadana (C):</span><strong>${fmtRp(m.totalFinCashY1)}</strong></div>
+          <div class="flex justify-between border-t border-slate-300 pt-1 font-bold text-palm-800">
+            <span>Saldo Kas Akhir Thn-1:</span><span>${fmtRp(m.endingCashY1)}</span>
+          </div>
         </div>
-        <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded">
-          <span class="text-[10px] text-emerald-800 block">Penambahan Pokok</span>
-          <strong class="text-xs">+${m.totalAddedTrees.toLocaleString('id-ID')} Pkk (Total ${m.finalTotalTrees.toLocaleString('id-ID')})</strong>
-        </div>
-        <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded">
-          <span class="text-[10px] text-emerald-800 block">Estimasi Balik Modal</span>
-          <strong class="text-xs">${m.capexRp === 0 ? '0 Thn' : (m.bepYearExact ? m.bepYearExact.toFixed(1) + ' Tahun' : '> ' + m.horizonYears + ' Tahun')}</strong>
-        </div>
-        <div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded">
-          <span class="text-[10px] text-emerald-800 block">Akumulasi Laba (${m.horizonYears} Thn)</span>
-          <strong class="text-xs text-palm-800">${fmtJuta(m.totalProfitHorizon)}</strong>
+        <div class="border border-slate-300 rounded p-2.5 space-y-1">
+          <p class="font-bold text-palm-900 border-b border-slate-200 pb-1">Neraca Keuangan Akhir Tahun ke-1</p>
+          <div class="flex justify-between"><span>Total Aset Lancar:</span><strong>${fmtRp(m.adjustedTotalCurrentAssets)}</strong></div>
+          <div class="flex justify-between"><span>Total Aset Tidak Lancar (TBM):</span><strong>${fmtRp(m.totalNonCurrentAssets)}</strong></div>
+          <div class="flex justify-between"><span>Total Kewajiban:</span><strong>${fmtRp(m.shareholderLoan)}</strong></div>
+          <div class="flex justify-between border-t border-slate-300 pt-1 font-bold text-palm-800">
+            <span>Total Aktiva / Pasiva:</span><span>${fmtRp(m.adjustedTotalAssets)}</span>
+          </div>
         </div>
       `;
 
@@ -1835,7 +2213,6 @@
       const pYear = document.getElementById('plantingYear').value || '-';
       const aDate = document.getElementById('auditDate').value || '-';
 
-      // Header Banner
       doc.setFillColor(20, 83, 45);
       doc.rect(14, 12, 182, 24, 'F');
       doc.setTextColor(255, 255, 255);
@@ -1845,43 +2222,49 @@
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
       doc.text(`Lokasi: ${location} | Tahun Tanam: ${pYear} | Tanggal Audit: ${aDate}`, 18, 28);
-      doc.text(`Penanggung Jawab: ${owner} (Skema: 100% Modal Mandiri)`, 18, 33);
+      doc.text(`Penanggung Jawab: ${owner} (Skema: 100% Modal Mandiri • Standar PSAK 69)`, 18, 33);
 
-      // Bab I
       doc.setTextColor(15, 23, 42);
-      doc.setFontSize(11);
+      doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
-      doc.text('I. Ringkasan Kondisi Aktual & Audit Agronomi', 14, 45);
+      doc.text('I. Ringkasan Kondisi Aktual & Audit Agronomi', 14, 43);
 
       doc.autoTable({
-        startY: 48,
+        startY: 46,
         head: [['Indikator Kebun', 'Nilai Aktual', 'Standar / Target', 'Keterangan']],
         body: [
           ['Luas Lahan & Populasi', `${m.area} Ha / ${m.trees.toLocaleString('id-ID')} Pokok`, `${m.optimalTrees.toLocaleString('id-ID')} Pokok`, `Kerapatan ${m.actualDensity.toFixed(1)} pkk/Ha (${m.densityPct.toFixed(1)}%)`],
           ['Produksi TBS Tahunan', `${m.yearlyTon.toFixed(2)} Ton / Tahun`, `${((m.optimalTrees * m.yieldPerTree * 12) / 1000).toFixed(2)} Ton / Tahun`, `Harga jual acuan ${fmtRp(m.tbsPrice)}/kg`],
-          ['Biaya Perawatan Lahan', `${fmtRp(m.maintMonthlyRp)} / Bulan`, `${fmtRp(m.maintYearlyRp)} / Tahun`, `Rata-rata ${fmtRp(m.maintMonthlyRp / m.trees)}/pokok/bln`],
-          ['Arus Kas Bersih Aktual', `${fmtJuta(m.netYearlyRp)} / Tahun`, `Potensi Hilang ${fmtJuta(m.oppLossRp)}`, `Skor Audit ISPO: ${document.getElementById('auditScoreDisplay').textContent}`]
+          ['Biaya Perawatan Lahan', `${fmtRp(m.maintMonthlyRp)} / Bulan`, `${fmtRp(m.maintYearlyRp)} / Tahun`, `Skor Audit ISPO: ${document.getElementById('auditScoreDisplay').textContent}`]
         ],
         theme: 'grid',
-        headStyles: { fillColor: [21, 128, 61], fontSize: 8.5 },
-        styles: { fontSize: 8 }
+        headStyles: { fillColor: [21, 128, 61], fontSize: 8 },
+        styles: { fontSize: 7.8 }
       });
 
-      // Catatan Auditor
-      let curY = doc.lastAutoTable.finalY + 8;
-      doc.setFontSize(10);
+      let curY = doc.lastAutoTable.finalY + 7;
+      doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
-      doc.text('Catatan Resmi Auditor:', 14, curY);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.5);
-      const splitNotes = doc.splitTextToSize(document.getElementById('auditorNotes').value || '-', 182);
-      doc.text(splitNotes, 14, curY + 5);
+      doc.text('II. Proyeksi Arus Kas & Neraca Keuangan (Akhir Tahun ke-1)', 14, curY);
 
-      // Bab II Proyeksi
-      curY = curY + 8 + splitNotes.length * 4.2;
-      doc.setFontSize(11);
+      doc.autoTable({
+        startY: curY + 3,
+        head: [['Pos Arus Kas Tahun ke-1', 'Nilai (Rp)', 'Pos Neraca Akhir Tahun ke-1', 'Nilai (Rp)']],
+        body: [
+          ['Arus Kas Operasi (A)', fmtRp(m.totalOpCashY1), 'Total Aset Lancar (Kas & Pupuk)', fmtRp(m.adjustedTotalCurrentAssets)],
+          ['Arus Kas Investasi TBM (B)', fmtRp(m.totalInvCashY1), 'Total Aset Tidak Lancar (TBM & Alat)', fmtRp(m.totalNonCurrentAssets)],
+          ['Setoran Modal Swadana (C)', fmtRp(m.totalFinCashY1), 'Total Kewajiban & Ekuitas', fmtRp(m.totalLiabAndEquity)],
+          ['Saldo Kas Akhir Tahun ke-1', fmtRp(m.endingCashY1), 'Total Aktiva (Seimbang)', fmtRp(m.adjustedTotalAssets)]
+        ],
+        theme: 'grid',
+        headStyles: { fillColor: [30, 41, 59], fontSize: 8 },
+        styles: { fontSize: 7.8 }
+      });
+
+      curY = doc.lastAutoTable.finalY + 7;
+      doc.setFontSize(10.5);
       doc.setFont('helvetica', 'bold');
-      doc.text(`II. Proyeksi Pengembangan Lahan (Modal Mandiri ${fmtJuta(m.capexRp)})`, 14, curY);
+      doc.text(`III. Proyeksi Pengembangan Multi-Tahun (${m.horizonYears} Tahun)`, 14, curY);
 
       const bodyRows = m.tableRows.map(r => [
         `Tahun ${r.yr}`,
@@ -1893,16 +2276,16 @@
       ]);
 
       doc.autoTable({
-        startY: curY + 4,
+        startY: curY + 3,
         head: [['Tahun', 'Populasi Aktif', 'Produksi TBS', 'Laba Tanpa Ekspansi', 'Laba Setelah Ekspansi', 'Arus Kas Kumulatif']],
         body: bodyRows,
         theme: 'striped',
-        headStyles: { fillColor: [20, 83, 45], fontSize: 8.5 },
-        styles: { fontSize: 8, halign: 'right' },
+        headStyles: { fillColor: [20, 83, 45], fontSize: 8 },
+        styles: { fontSize: 7.8, halign: 'right' },
         columnStyles: { 0: { halign: 'left' } }
       });
 
-      doc.save(`Laporan-Audit-Ekspansi-${estateName.replace(/\s+/g, '-')}.pdf`);
+      doc.save(`Laporan-Audit-Neraca-${estateName.replace(/\s+/g, '-')}.pdf`);
     }
 
     function exportProjectionCsv() {
@@ -1916,13 +2299,10 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'proyeksi-pengembangan-kebun-sawit.csv';
+      link.download = 'proyeksi-arus-kas-neraca-sawit.csv';
       link.click();
     }
 
-    // ---------------------------------------------------------
-    // 12. INISIALISASI AWAL
-    // ---------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
       refreshScenarioDropdown();
       recalculateAll();
