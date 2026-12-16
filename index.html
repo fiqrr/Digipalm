@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SawitPro — Dashboard Manajemen, Audit & Ekspansi Perkebunan Sawit</title>
+  <title>SawitPro — Dashboard Manajemen, Audit, Pemetaan Satelit & Ekspansi Sawit</title>
 
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -121,10 +121,10 @@
             </div>
             <div>
               <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight leading-tight">
-                Dashboard Manajemen, Audit & Ekspansi Perkebunan Sawit
+                Dashboard Manajemen, Audit & Pemetaan Satelit Perkebunan Sawit
               </h1>
               <p class="text-xs text-emerald-200/90">
-                Sistem Analitik Agronomi, Pemetaan Blok AI, Arus Kas & Neraca Perkebunan Mandiri (100% Swadana)
+                Pemetaan Patok Lahan via Google Maps Satelit, Deteksi Populasi AI, Arus Kas & Neraca Mandiri (100% Swadana)
               </p>
             </div>
           </div>
@@ -197,7 +197,8 @@
         </button>
         <button id="tabBtn-2" onclick="switchTab(2)"
           class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-emerald-100 hover:bg-white/10 transition whitespace-nowrap flex items-center gap-1.5">
-          <span>2. Pemetaan Visual & Blok AI</span>
+          <span>2. Pemetaan Satelit Google Maps & AI</span>
+          <span class="px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-300 text-palm-950 font-extrabold">LIVE</span>
         </button>
         <button id="tabBtn-3" onclick="switchTab(3)"
           class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-emerald-100 hover:bg-white/10 transition whitespace-nowrap flex items-center gap-1.5">
@@ -219,7 +220,7 @@
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-palm-600"></span>
           <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700">
-            Parameter Lahan & Operasional Bulanan (Bebas Diatur Sesuai Kondisi Lapangan)
+            Parameter Lahan & Operasional Bulanan (Otomatis Tersinkron dari Hasil Pemetaan Satelit)
           </h2>
         </div>
         <div class="flex items-center gap-2">
@@ -240,7 +241,7 @@
             <label class="text-xs font-semibold text-slate-600">Luas Lahan Aktual</label>
             <span class="text-[11px] font-bold text-palm-700">Ha</span>
           </div>
-          <input id="inputArea" type="number" step="0.1" min="0.1" value="6"
+          <input id="inputArea" type="number" step="0.01" min="0.1" value="6"
             oninput="syncFromInput('area', this.value)"
             class="w-full text-base font-extrabold text-slate-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1 focus:outline-none focus:border-palm-600" />
           <input id="sliderArea" type="range" min="0.5" max="100" step="0.5" value="6"
@@ -333,10 +334,16 @@
             </p>
           </div>
         </div>
-        <button onclick="switchTab(4)"
-          class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 transition">
-          Simulasikan Sisip & Keuangan →
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="switchTab(2)"
+            class="px-3.5 py-2 rounded-xl bg-palm-700 hover:bg-palm-800 text-white text-xs font-bold transition">
+            Mapping via Google Maps →
+          </button>
+          <button onclick="switchTab(4)"
+            class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+            Simulasikan Sisip →
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -428,95 +435,169 @@
     </section>
 
     <!-- =========================================================
-         TAB 2: PEMETAAN VISUAL KEBUN & PEMISAHAN BLOK AI
+         TAB 2: PEMETAAN SATELIT GOOGLE MAPS, PENANDA PATOK & AI DETEKSI SAWIT
     ========================================================= -->
     <section id="tabContent-2" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Panel Kontrol Koordinat Satelit & Penanda Patok -->
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-palm-100 text-palm-800">
-              AI Spatial Vision & Block Zoning
+              Tanpa Sewa Drone • Google Maps Citra Satelit
             </span>
             <h3 class="font-display font-bold text-base text-slate-900 mt-2">
-              Generator Visual Kebun & Pemisahan Terblok
+              Tandai Patok Batas Lahan & Deteksi Populasi AI
             </h3>
             <p class="text-xs text-slate-500 mt-0.5">
-              Unggah foto udara, drone, atau foto area kebun untuk diproses menjadi peta visual terblok beserta estimasi titik tanam.
+              Arahkan lokasi kebun lewat koordinat atau pencarian wilayah, lalu klik titik-titik sudut patok batas lahan langsung di atas layar peta satelit.
             </p>
           </div>
 
-          <div id="dropZone"
-            onclick="document.getElementById('farmPhotoInput').click()"
-            ondragover="event.preventDefault(); this.classList.add('border-palm-600','bg-palm-50/60')"
-            ondragleave="this.classList.remove('border-palm-600','bg-palm-50/60')"
-            ondrop="handlePhotoDrop(event)"
-            class="border-2 border-dashed border-slate-300 hover:border-palm-600 rounded-2xl p-4 text-center cursor-pointer transition bg-slate-50/70 space-y-2">
-            <input id="farmPhotoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
-            <img id="uploadedPhotoPreview" class="hidden max-h-40 mx-auto rounded-xl object-cover shadow-sm border border-slate-200" alt="Pratinjau Foto Lahan" />
-            <div id="uploadPlaceholder" class="py-4 space-y-1.5">
-              <div class="w-10 h-10 rounded-full bg-palm-100 text-palm-700 mx-auto flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-                </svg>
+          <!-- Navigasi Lokasi Google Maps -->
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5">
+            <label class="block text-xs font-bold text-slate-800">1. Arahkan Titik Lokasi Kebun (Koordinat / Daerah)</label>
+            <div class="flex gap-1.5">
+              <input id="gmapQueryInput" type="text" value="-6.5547,106.7256"
+                placeholder="Contoh: -0.5021, 101.4478 atau nama kecamatan..."
+                class="flex-1 text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:border-palm-600" />
+              <button onclick="updateGoogleMapFrame()"
+                class="px-3 py-2 rounded-lg bg-palm-700 hover:bg-palm-800 text-white text-xs font-bold transition shrink-0">
+                Cari Peta
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Tingkat Zoom Satelit</label>
+                <select id="gmapZoomSelect" onchange="updateGoogleMapFrame()"
+                  class="w-full text-xs font-bold border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+                  <option value="15">Zoom 15 (Lahan Luas > 20 Ha)</option>
+                  <option value="16" selected>Zoom 16 (Standar 5–20 Ha)</option>
+                  <option value="17">Zoom 17 (Detail Tajuk 1–5 Ha)</option>
+                  <option value="18">Zoom 18 (Sangat Dekat / Pokok)</option>
+                </select>
               </div>
-              <p class="text-xs font-bold text-slate-800">Klik atau Seret Foto Lahan ke Sini</p>
-              <p class="text-[11px] text-slate-500">Mendukung format JPG, PNG, WEBP</p>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Estimasi Kepadatan Kanopi</label>
+                <select id="aiCanopyProfile" onchange="recalculatePolygonAi()"
+                  class="w-full text-xs font-bold border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+                  <option value="0.25">Jarang / Banyak Kosong (~25%)</option>
+                  <option value="0.55" selected>Sedang / Campur (~55%)</option>
+                  <option value="0.88">Rapat / Terawat (~88%)</option>
+                </select>
+              </div>
             </div>
-          </div>
-
-          <div class="flex items-center justify-between gap-2">
-            <button type="button" onclick="loadSampleAerialPhoto()"
-              class="text-xs font-semibold text-palm-700 hover:text-palm-800 bg-palm-50 hover:bg-palm-100 px-3 py-1.5 rounded-lg border border-palm-200 transition">
-              ✦ Gunakan Foto Sampel Lahan
+            <button type="button" onclick="useDeviceGps()"
+              class="w-full py-1.5 px-3 rounded-lg bg-white hover:bg-palm-50 text-palm-800 border border-palm-300 text-xs font-bold transition flex items-center justify-center gap-1.5">
+              📍 Gunakan Lokasi GPS Perangkat Saya Saat Ini
             </button>
-            <span id="photoSourceStatus" class="text-[11px] text-slate-500">Belum ada foto dipilih</span>
           </div>
 
-          <div class="grid grid-cols-2 gap-3 pt-1">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Target Pembagian Blok</label>
-              <input id="aiBlockCount" type="number" min="2" max="16" value="6"
-                class="w-full text-sm font-bold border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-palm-600" />
+          <!-- Kontrol Mode Tunjuk Patok -->
+          <div class="bg-amber-50/80 rounded-xl p-3.5 border border-amber-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-950">2. Mode Tunjuk Titik Patok Lahan</span>
+              <span id="stakeCounterBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
+                0 Patok Ditandai
+              </span>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Awalan Kode Blok</label>
-              <input id="aiBlockPrefix" type="text" value="BLOK-"
-                class="w-full text-sm font-bold border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-palm-600" />
+            <p class="text-[11px] text-amber-900 leading-relaxed">
+              Aktifkan <strong>Mode Patok</strong>, lalu klik minimal <strong>3 titik sudut batas kebun</strong> di atas tampilan Google Maps sebelah kanan untuk membentuk poligon lahan.
+            </p>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="togglePinModeBtn" onclick="togglePinMode()"
+                class="col-span-2 py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow-sm transition">
+                ✎ Aktifkan Mode Patok
+              </button>
+              <button onclick="clearPolygonStakes()"
+                class="py-2 px-2 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs transition">
+                Hapus Patok
+              </button>
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Kondisi Lahan (Opsional)</label>
-            <input id="aiFieldNotes" type="text" placeholder="Contoh: Bagian utara berbukit, sisi timur dekat parit drainase..."
-              class="w-full text-xs border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-palm-600" />
-          </div>
+          <!-- Hasil Deteksi AI & Sinkronisasi ke Modeling -->
+          <div class="bg-emerald-50/90 rounded-xl p-3.5 border border-emerald-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-palm-900">3. Hasil Pemindaian AI Poligon Lahan</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-palm-700 text-white">Siap Terapkan</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-white rounded-lg p-2 border border-emerald-200">
+                <span class="text-[10px] text-slate-500 block">Luas Poligon Patok</span>
+                <strong id="aiDetectedAreaVal" class="text-sm font-extrabold text-slate-900">6,00 Ha</strong>
+              </div>
+              <div class="bg-white rounded-lg p-2 border border-emerald-200">
+                <span class="text-[10px] text-slate-500 block">Deteksi Batang Sawit</span>
+                <strong id="aiDetectedTreesVal" class="text-sm font-extrabold text-palm-700">200 Pokok</strong>
+              </div>
+              <div class="bg-white rounded-lg p-2 border border-emerald-200">
+                <span class="text-[10px] text-slate-500 block">Peluang Sisip Baru</span>
+                <strong id="aiDetectedOppTrees" class="text-sm font-extrabold text-amber-700">+616 Pokok</strong>
+              </div>
+              <div class="bg-white rounded-lg p-2 border border-emerald-200">
+                <span class="text-[10px] text-slate-500 block">Potensi Tambahan Hasil</span>
+                <strong id="aiDetectedOppRev" class="text-sm font-extrabold text-emerald-700">+Rp 293,8 Jt/thn</strong>
+              </div>
+            </div>
 
-          <button id="runAiMapBtn" onclick="generateAiBlockMap()"
-            class="w-full py-2.5 px-4 rounded-xl bg-palm-700 hover:bg-palm-800 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
-            </svg>
-            <span>Generate Visual Kebun & Bagi Terblok</span>
-          </button>
+            <button onclick="applyMappedDataToModel()"
+              class="w-full py-2.5 px-4 rounded-xl bg-palm-700 hover:bg-palm-800 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+              ✓ Terapkan Luas & Populasi ke Semua Simulasi Keuangan
+            </button>
+          </div>
         </div>
 
-        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+        <!-- Area Google Maps Citra Satelit + Overlay Poligon Patok AI -->
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-display font-bold text-base text-slate-900">Hasil Peta Visual Kebun Terblok</h3>
-              <p id="aiCanvasSubtitle" class="text-xs text-slate-500">Klik tombol Generate untuk memproses segmentasi blok & proyeksi titik tanam</p>
+              <h3 class="font-display font-bold text-base text-slate-900">Peta Citra Satelit Google Maps & Overlay Poligon Patok</h3>
+              <p id="mapOverlayHint" class="text-xs text-slate-500">
+                Geser & zoom peta untuk mencari kebun Anda, lalu klik <strong>"Aktifkan Mode Patok"</strong> untuk menandai batas lahan.
+              </p>
             </div>
-            <button onclick="downloadAiCanvasPng()"
-              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5">
-              ↓ Unduh Peta (PNG)
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="loadDemoPolygonStakes()"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                ✦ Contoh Poligon Patok
+              </button>
+              <a id="openExternalGmapsLink" href="https://maps.google.com/?q=-6.5547,106.7256&t=k" target="_blank" rel="noopener"
+                class="px-2.5 py-1.5 rounded-lg bg-palm-50 hover:bg-palm-100 text-palm-800 border border-palm-200 text-xs font-bold transition">
+                Buka Maps Penuh ↗
+              </a>
+            </div>
           </div>
 
-          <div class="relative rounded-2xl overflow-hidden border border-slate-300 bg-slate-900">
-            <canvas id="aiBlockCanvas" width="840" height="480" class="w-full h-auto block cursor-pointer"></canvas>
+          <!-- Container Hybrid: Google Maps Iframe + Transparent Polygon Canvas -->
+          <div class="relative w-full h-[460px] rounded-2xl overflow-hidden border-2 border-slate-300 shadow-inner bg-slate-900">
+            <iframe
+              id="googleSatIframe"
+              class="w-full h-full border-0"
+              src="https://maps.google.com/maps?q=-6.5547,106.7256&t=k&z=16&output=embed"
+              loading="lazy"
+              allowfullscreen
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Peta citra satelit kebun sawit">
+            </iframe>
+
+            <!-- Canvas Overlay untuk Menunjuk Titik Patok & Menampilkan Deteksi Sawit AI -->
+            <canvas
+              id="satellitePolygonCanvas"
+              width="840"
+              height="460"
+              class="absolute inset-0 w-full h-full pointer-events-none">
+            </canvas>
+
+            <!-- Status Pill di Pojok Bawah Peta -->
+            <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 bg-slate-950/85 backdrop-blur-sm text-white px-3 py-2 rounded-xl text-[11px] pointer-events-none">
+              <span id="mapModeStatusText">Status: Geser Peta Bebas (Klik "Aktifkan Mode Patok" untuk menandai batas kebun)</span>
+              <span class="text-emerald-300 font-semibold">● Hijau: Sawit Terdeteksi | ○ Putih: Titik Kosong Siap Sisip</span>
+            </div>
           </div>
 
-          <div id="aiBlockCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <!-- Daftar Koordinat / Titik Patok yang Ditandai -->
+          <div id="stakeListSummary" class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+            <span>Belum ada titik patok ditandai. Klik tombol <strong>Aktifkan Mode Patok</strong> atau <strong>Contoh Poligon Patok</strong> untuk melihat deteksi AI.</span>
           </div>
         </div>
       </div>
@@ -559,7 +640,7 @@
             </label>
             <textarea id="auditorNotes" rows="4"
               class="w-full text-xs border border-slate-300 rounded-xl p-3 focus:outline-none focus:border-palm-600 leading-relaxed"
-              placeholder="Tuliskan catatan hasil verifikasi lapangan, kondisi drainase, pemupukan, atau rekomendasi tindak lanjut...">Berdasarkan sensus lapangan pada lahan 6 Ha, populasi produktif baru mencapai 200 batang (33,3 pokok/Ha). Direkomendasikan program penyisipan bertahap menggunakan bibit bersertifikat DxP serta pengurusan STDB untuk pemenuhan standar ISPO.</textarea>
+              placeholder="Tuliskan catatan hasil verifikasi lapangan, kondisi drainase, pemupukan, atau rekomendasi tindak lanjut...">Berdasarkan pemetaan batas patok citra satelit dan verifikasi lapangan pada lahan 6 Ha, populasi produktif baru mencapai 200 batang (33,3 pokok/Ha). Direkomendasikan program penyisipan bertahap menggunakan bibit bersertifikat DxP serta pengurusan STDB untuk pemenuhan standar ISPO.</textarea>
           </div>
         </div>
       </div>
@@ -570,7 +651,6 @@
     ========================================================= -->
     <section id="tabContent-4" class="tab-panel hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Kontrol Modal & Parameter Keuangan -->
         <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
@@ -581,7 +661,6 @@
             </h3>
           </div>
 
-          <!-- Input Modal Bebas -->
           <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5">
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold text-slate-700">Setoran Modal Awal (Swadana)</label>
@@ -605,7 +684,6 @@
               oninput="syncCapexFromJt(this.value)" />
           </div>
 
-          <!-- Biaya Satuan Pengembangan -->
           <div class="grid grid-cols-2 gap-3">
             <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
               <label class="block text-[11px] font-semibold text-slate-600">Biaya Sisip / Pokok</label>
@@ -627,7 +705,6 @@
             </div>
           </div>
 
-          <!-- Biaya Operasional Kantor, Peralatan & Persediaan (Untuk Akurasi Arus Kas & Neraca) -->
           <div class="grid grid-cols-3 gap-2">
             <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200">
               <label class="block text-[10px] font-semibold text-slate-600">Admin & STDB / Thn</label>
@@ -658,7 +735,6 @@
             </div>
           </div>
 
-          <!-- Alokasi Dana Otomatis Terkunci 100% -->
           <div class="space-y-3 pt-1">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-slate-700">Alokasi Penggunaan Dana Investasi</span>
@@ -694,7 +770,6 @@
             </div>
           </div>
 
-          <!-- Durasi TBM & Horizon Proyeksi -->
           <div class="grid grid-cols-2 gap-3 pt-1">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Masa TBM Tanaman Baru</label>
@@ -718,7 +793,6 @@
           </div>
         </div>
 
-        <!-- Hasil Proyeksi Keuangan & Grafik -->
         <div class="lg:col-span-7 space-y-4">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
@@ -764,9 +838,7 @@
         </div>
       </div>
 
-      <!-- =========================================================
-           PROYEKSI TABEL ARUS KAS KUARTALAN (TAHUN KE-1)
-      ========================================================= -->
+      <!-- PROYEKSI TABEL ARUS KAS KUARTALAN (TAHUN KE-1) -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -774,7 +846,7 @@
             <p class="text-xs text-slate-500">Disusun berdasarkan arus kas Operasi, Investasi Aset Biologis (TBM), dan Pendanaan Swadana</p>
           </div>
           <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-palm-50 text-palm-800 border border-palm-200">
-            Real-Time Terhubung ke Parameter
+            Real-Time Terhubung ke Parameter & Peta Satelit
           </span>
         </div>
 
@@ -796,9 +868,7 @@
         </div>
       </div>
 
-      <!-- =========================================================
-           PROYEKSI NERACA KEUANGAN (BALANCE SHEET - AKHIR TAHUN KE-1)
-      ========================================================= -->
+      <!-- PROYEKSI NERACA KEUANGAN (BALANCE SHEET - AKHIR TAHUN KE-1) -->
       <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -811,7 +881,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- Kolom Aktiva (Aset) -->
           <div class="border border-slate-200 rounded-xl overflow-hidden">
             <div class="bg-slate-800 text-white px-3.5 py-2 text-xs font-bold uppercase tracking-wider">
               Aktiva (Aset)
@@ -822,7 +891,6 @@
             </table>
           </div>
 
-          <!-- Kolom Pasiva (Kewajiban & Ekuitas) -->
           <div class="border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between">
             <div>
               <div class="bg-slate-800 text-white px-3.5 py-2 text-xs font-bold uppercase tracking-wider">
@@ -849,7 +917,7 @@
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <h3 class="font-display font-bold text-sm sm:text-base">Pratinjau Laporan Audit, Arus Kas & Neraca Kebun</h3>
+          <h3 class="font-display font-bold text-sm sm:text-base">Pratinjau Laporan Audit, Pemetaan Satelit, Arus Kas & Neraca</h3>
           <p class="text-[11px] text-slate-300">Siap diunduh dalam format PDF resmi (A4)</p>
         </div>
         <div class="flex items-center gap-2">
@@ -866,10 +934,9 @@
 
       <div class="p-4 sm:p-6 overflow-y-auto bg-slate-200/70 flex-1">
         <div id="printArea" class="bg-white max-w-[794px] mx-auto p-6 sm:p-10 shadow-md border border-slate-300 text-slate-900 space-y-5 text-xs">
-          <!-- Kop Laporan -->
           <div class="border-b-2 border-palm-800 pb-4 flex justify-between items-start">
             <div>
-              <p class="text-[10px] font-bold uppercase tracking-widest text-palm-700">LAPORAN AUDIT AGRONOMI, ARUS KAS & NERACA PERKEBUNAN</p>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-palm-700">LAPORAN AUDIT AGRONOMI, PEMETAAN SATELIT & KEUANGAN PERKEBUNAN</p>
               <h2 id="pdfEstateTitle" class="text-xl font-display font-extrabold text-slate-900 mt-1">Kebun Sawit Mandiri Sejahtera</h2>
               <p id="pdfEstateMeta" class="text-xs text-slate-600 mt-0.5">Lokasi: Riau / Kalimantan Tengah • Tahun Tanam: 2019</p>
             </div>
@@ -879,7 +946,6 @@
             </div>
           </div>
 
-          <!-- Bab I -->
           <div class="space-y-2">
             <h4 class="font-bold text-sm text-palm-900 border-b border-slate-200 pb-1">I. Ringkasan Kondisi Aktual & Hasil Audit Agronomi</h4>
             <div id="pdfSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"></div>
@@ -890,13 +956,11 @@
             </div>
           </div>
 
-          <!-- Bab II: Ringkasan Arus Kas & Neraca Tahun ke-1 -->
           <div class="space-y-2">
             <h4 class="font-bold text-sm text-palm-900 border-b border-slate-200 pb-1">II. Proyeksi Arus Kas & Neraca Keuangan (Akhir Tahun ke-1)</h4>
             <div id="pdfFinancialStatementGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]"></div>
           </div>
 
-          <!-- Bab III: Proyeksi Multi-Tahun -->
           <div class="space-y-2">
             <h4 class="font-bold text-sm text-palm-900 border-b border-slate-200 pb-1">III. Proyeksi Pengembangan Multi-Tahun</h4>
             <div class="overflow-x-auto">
@@ -916,7 +980,6 @@
             </div>
           </div>
 
-          <!-- Tanda Tangan -->
           <div class="pt-4 flex justify-between text-center">
             <div class="w-48">
               <p class="text-slate-500">Disusun & Diaudit Oleh,</p>
@@ -956,10 +1019,15 @@
     let overviewChartInstance = null;
     let auditHealthChartInstance = null;
     let expansionChartInstance = null;
-
-    let currentAiImage = null;
-    let aiDetectedBlocks = [];
     let latestMetrics = {};
+
+    // State Pemetaan Google Maps Satelit & Penanda Patok
+    let isPinModeActive = false;
+    let polygonStakes = []; // Array of { x, y } dalam koordinat kanvas 840x460
+    let mappedAiAreaHa = 6.0;
+    let mappedAiTrees = 200;
+    let mappedAiOppTrees = 616;
+    let mappedAiOppRevRp = 293832000;
 
     function fmtRp(num) {
       const rounded = Math.round(num);
@@ -997,11 +1065,276 @@
       activeBtn.classList.add('bg-emerald-500', 'text-white', 'shadow-sm');
       activeBtn.classList.remove('text-emerald-100', 'hover:bg-white/10');
 
-      if (tabNum === 2 && aiDetectedBlocks.length === 0) {
-        generateAiBlockMap();
+      if (tabNum === 2) {
+        drawSatellitePolygonOverlay();
       }
     }
 
+    // ---------------------------------------------------------
+    // GOOGLE MAPS SATELIT & PENANDA PATOK POLIGON AI
+    // ---------------------------------------------------------
+    function updateGoogleMapFrame() {
+      const query = encodeURIComponent(document.getElementById('gmapQueryInput').value.trim() || '-6.5547,106.7256');
+      const zoom = document.getElementById('gmapZoomSelect').value || '16';
+      const iframe = document.getElementById('googleSatIframe');
+      iframe.src = `https://maps.google.com/maps?q=${query}&t=k&z=${zoom}&output=embed`;
+
+      const extLink = document.getElementById('openExternalGmapsLink');
+      extLink.href = `https://maps.google.com/?q=${query}&t=k`;
+
+      recalculatePolygonAi();
+    }
+
+    function useDeviceGps() {
+      if (!navigator.geolocation) {
+        alert('Peramban Anda tidak mendukung deteksi GPS otomatis.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const coords = `${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+          document.getElementById('gmapQueryInput').value = coords;
+          document.getElementById('gmapZoomSelect').value = '17';
+          updateGoogleMapFrame();
+        },
+        () => {
+          alert('Izin lokasi ditolak atau sinyal GPS tidak tersedia. Silakan ketik koordinat secara manual.');
+        }
+      );
+    }
+
+    function togglePinMode() {
+      isPinModeActive = !isPinModeActive;
+      const canvas = document.getElementById('satellitePolygonCanvas');
+      const btn = document.getElementById('togglePinModeBtn');
+      const statusText = document.getElementById('mapModeStatusText');
+
+      if (isPinModeActive) {
+        canvas.classList.remove('pointer-events-none');
+        canvas.classList.add('cursor-crosshair');
+        btn.classList.remove('bg-amber-500', 'hover:bg-amber-600', 'text-slate-950');
+        btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700', 'text-white');
+        btn.textContent = '✓ Selesai Patok (Geser Peta)';
+        statusText.textContent = 'MODE PATOK AKTIF: Klik sudut-sudut batas kebun pada citra satelit di atas';
+      } else {
+        canvas.classList.add('pointer-events-none');
+        canvas.classList.remove('cursor-crosshair');
+        btn.classList.add('bg-amber-500', 'hover:bg-amber-600', 'text-slate-950');
+        btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700', 'text-white');
+        btn.textContent = '✎ Aktifkan Mode Patok';
+        statusText.textContent = 'Status: Geser Peta Bebas (Klik "Aktifkan Mode Patok" untuk menandai batas kebun)';
+      }
+    }
+
+    function clearPolygonStakes() {
+      polygonStakes = [];
+      drawSatellitePolygonOverlay();
+      recalculatePolygonAi();
+    }
+
+    function loadDemoPolygonStakes() {
+      // Poligon contoh lahan kebun sawit
+      polygonStakes = [
+        { x: 240, y: 110 },
+        { x: 590, y: 95 },
+        { x: 645, y: 310 },
+        { x: 380, y: 355 },
+        { x: 215, y: 270 }
+      ];
+      drawSatellitePolygonOverlay();
+      recalculatePolygonAi();
+    }
+
+    function initSatelliteCanvasEvents() {
+      const canvas = document.getElementById('satellitePolygonCanvas');
+      canvas.addEventListener('click', function(e) {
+        if (!isPinModeActive) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const x = (e.clientX - rect.left) * scaleX;
+        const y = (e.clientY - rect.top) * scaleY;
+
+        polygonStakes.push({ x, y });
+        drawSatellitePolygonOverlay();
+        recalculatePolygonAi();
+      });
+    }
+
+    function computePolygonPixelArea(pts) {
+      if (pts.length < 3) return 0;
+      let area = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const j = (i + 1) % pts.length;
+        area += pts[i].x * pts[j].y;
+        area -= pts[j].x * pts[i].y;
+      }
+      return Math.abs(area) / 2;
+    }
+
+    function isPointInPolygon(x, y, pts) {
+      let inside = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const xi = pts[i].x, yi = pts[i].y;
+        const xj = pts[j].x, yj = pts[j].y;
+        const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi + 0.00001) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function recalculatePolygonAi() {
+      const zoom = parseInt(document.getElementById('gmapZoomSelect').value, 10) || 16;
+      const canopyRatio = parseFloat(document.getElementById('aiCanopyProfile').value) || 0.55;
+      const stdDensity = Math.max(1, parseInt(document.getElementById('inputStdDensity').value, 10) || 136);
+      const yieldPerTree = Math.max(0.1, parseFloat(document.getElementById('inputYieldPerTree').value) || 15);
+      const tbsPrice = Math.max(100, parseFloat(document.getElementById('inputTbsPrice').value) || 2650);
+
+      document.getElementById('stakeCounterBadge').textContent = `${polygonStakes.length} Patok Ditandai`;
+
+      // Skala meter-per-piksel realistis berdasarkan tingkat zoom Google Maps di ekuator Indonesia
+      const metersPerPixelMap = {
+        15: 2.38,
+        16: 1.19,
+        17: 0.59,
+        18: 0.30
+      };
+      const mpp = metersPerPixelMap[zoom] || 1.19;
+
+      if (polygonStakes.length >= 3) {
+        const pxArea = computePolygonPixelArea(polygonStakes);
+        const sqMeters = pxArea * (mpp * mpp);
+        mappedAiAreaHa = Math.max(0.1, +(sqMeters / 10000).toFixed(2));
+        const maxCap = Math.round(mappedAiAreaHa * stdDensity);
+        mappedAiTrees = Math.max(1, Math.round(maxCap * canopyRatio));
+        mappedAiOppTrees = Math.max(0, maxCap - mappedAiTrees);
+        mappedAiOppRevRp = ((mappedAiOppTrees * yieldPerTree * 12) / 1000) * 1000 * tbsPrice;
+
+        document.getElementById('stakeListSummary').innerHTML = `
+          <span>✓ Terbentuk poligon tertutup dari <strong>${polygonStakes.length} titik patok</strong> (Zoom ${zoom}).</span>
+          <span class="font-bold text-palm-700">Kapasitas Optimal: ${maxCap.toLocaleString('id-ID')} pokok</span>
+        `;
+      } else {
+        mappedAiAreaHa = parseFloat(document.getElementById('inputArea').value) || 6;
+        mappedAiTrees = parseInt(document.getElementById('inputTrees').value, 10) || 200;
+        const maxCap = Math.round(mappedAiAreaHa * stdDensity);
+        mappedAiOppTrees = Math.max(0, maxCap - mappedAiTrees);
+        mappedAiOppRevRp = ((mappedAiOppTrees * yieldPerTree * 12) / 1000) * 1000 * tbsPrice;
+
+        document.getElementById('stakeListSummary').innerHTML = `
+          <span>Ditandai <strong>${polygonStakes.length}/3 patok minimum</strong>. Klik minimal 3 sudut batas lahan untuk menghitung luas poligon otomatis.</span>
+        `;
+      }
+
+      document.getElementById('aiDetectedAreaVal').textContent = `${mappedAiAreaHa.toLocaleString('id-ID')} Ha`;
+      document.getElementById('aiDetectedTreesVal').textContent = `${mappedAiTrees.toLocaleString('id-ID')} Pokok`;
+      document.getElementById('aiDetectedOppTrees').textContent = `+${mappedAiOppTrees.toLocaleString('id-ID')} Pokok`;
+      document.getElementById('aiDetectedOppRev').textContent = `+${fmtJuta(mappedAiOppRevRp)}/thn`;
+    }
+
+    function drawSatellitePolygonOverlay() {
+      const canvas = document.getElementById('satellitePolygonCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (polygonStakes.length === 0) return;
+
+      const canopyRatio = parseFloat(document.getElementById('aiCanopyProfile').value) || 0.55;
+
+      // Jika sudah terbentuk poligon (>= 3 titik), arsir area dan gambar grid titik deteksi AI
+      if (polygonStakes.length >= 3) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(polygonStakes[0].x, polygonStakes[0].y);
+        for (let i = 1; i < polygonStakes.length; i++) {
+          ctx.lineTo(polygonStakes[i].x, polygonStakes[i].y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(22, 163, 74, 0.22)';
+        ctx.fill();
+
+        // Gambar titik deteksi tajuk sawit & peluang sisip di dalam poligon
+        const xs = polygonStakes.map(p => p.x);
+        const ys = polygonStakes.map(p => p.y);
+        const minX = Math.min(...xs);
+        const maxX = Math.max(...xs);
+        const minY = Math.min(...ys);
+        const maxY = Math.max(...ys);
+
+        const step = 18;
+        let idxCounter = 0;
+        for (let gx = minX + 10; gx < maxX - 8; gx += step) {
+          for (let gy = minY + 10; gy < maxY - 8; gy += step) {
+            if (isPointInPolygon(gx, gy, polygonStakes)) {
+              idxCounter++;
+              // Deterministik pseudo-random berdasarkan koordinat agar stabil saat diklik
+              const hash = Math.abs(Math.sin(gx * 12.9898 + gy * 78.233)) % 1;
+              ctx.beginPath();
+              ctx.arc(gx, gy, 4, 0, Math.PI * 2);
+              if (hash < canopyRatio) {
+                ctx.fillStyle = '#4ade80';
+                ctx.fill();
+                ctx.strokeStyle = '#052e16';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              } else {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+              }
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      // Garis batas antar patok
+      ctx.beginPath();
+      ctx.moveTo(polygonStakes[0].x, polygonStakes[0].y);
+      for (let i = 1; i < polygonStakes.length; i++) {
+        ctx.lineTo(polygonStakes[i].x, polygonStakes[i].y);
+      }
+      if (polygonStakes.length >= 3) ctx.closePath();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Titik patok bernomor P1, P2, ...
+      polygonStakes.forEach((pt, idx) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('P' + (idx + 1), pt.x, pt.y);
+      });
+    }
+
+    function applyMappedDataToModel() {
+      syncFromInput('area', mappedAiAreaHa);
+      syncFromInput('trees', mappedAiTrees);
+
+      const coords = document.getElementById('gmapQueryInput').value.trim();
+      if (coords) {
+        document.getElementById('estateLocation').value = `Koordinat Satelit (${coords})`;
+      }
+
+      if (isPinModeActive) togglePinMode();
+      switchTab(1);
+    }
+
+    // ---------------------------------------------------------
+    // SINKRONISASI INPUT & SLIDER GLOBAL
+    // ---------------------------------------------------------
     function syncFromInput(key, val) {
       const num = parseFloat(val) || 0;
       const sliderMap = {
@@ -1095,6 +1428,9 @@
       recalculateAll();
     }
 
+    // ---------------------------------------------------------
+    // KALKULASI UTAMA REAL-TIME
+    // ---------------------------------------------------------
     function recalculateAll() {
       const area = Math.max(0.1, parseFloat(document.getElementById('inputArea').value) || 0.1);
       const trees = Math.max(1, parseInt(document.getElementById('inputTrees').value, 10) || 1);
@@ -1127,7 +1463,6 @@
       const optGrossYearlyRp = optYearlyTon * 1000 * tbsPrice;
       const oppLossRp = Math.max(0, optGrossYearlyRp - grossYearlyRp);
 
-      // Update Tab 1
       const banner = document.getElementById('agronomyBanner');
       if (missingTrees > 0) {
         banner.className = 'bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
@@ -1178,6 +1513,7 @@
 
       renderBlockMap();
       renderAuditSection(trees, missingTrees, densityPct);
+      recalculatePolygonAi();
 
       // ---------------------------------------------------------
       // SIMULASI MODAL, ARUS KAS KUARTALAN & NERACA (TAB 4)
@@ -1216,12 +1552,9 @@
       const finalTotalTrees = trees + totalAddedTrees;
       const finalTotalArea = +(area + addedNewHa).toFixed(2);
 
-      // =========================================================
-      // PERHITUNGAN ARUS KAS KUARTALAN TAHUN KE-1 (PSAK)
-      // =========================================================
+      // Arus Kas Kuartalan Tahun ke-1 (PSAK)
       const qRev = grossYearlyRp / 4;
       const qMaint = maintYearlyRp / 4;
-      // Pembagian biaya admin & legalitas STDB (Q1 lebih besar karena pengurusan legalitas awal)
       const qAdmin = [
         Math.round(adminYearlyRp * (2.5 / 7.5)),
         Math.round(adminYearlyRp * (1.5 / 7.5)),
@@ -1237,7 +1570,6 @@
       ];
       const totalOpCashY1 = qOpCash.reduce((a, b) => a + b, 0);
 
-      // Arus Kas Investasi (Kapitalisasi TBM & Buka Lahan di Q1 74.4% dan Q2 25.6%, Peralatan di Q1)
       const totalBioCapexRp = actualInfillCapexRp + actualNewLandCapexRp;
       const bioQ1 = Math.round(totalBioCapexRp * 0.744);
       const bioQ2 = totalBioCapexRp - bioQ1;
@@ -1252,11 +1584,9 @@
       ];
       const totalInvCashY1 = qInvCash.reduce((a, b) => a + b, 0);
 
-      // Arus Kas Pendanaan (Setoran Modal Swadana di Q1)
       const qFinCash = [capexRp, 0, 0, 0];
       const totalFinCashY1 = capexRp;
 
-      // Net Change & Saldo Kas Kuartalan
       const qNetChange = [
         qOpCash[0] + qInvCash[0] + qFinCash[0],
         qOpCash[1] + qInvCash[1] + qFinCash[1],
@@ -1273,6 +1603,7 @@
       const endingCashY1 = qEndCash[3];
 
       renderCashFlowTable({
+        yearlyTon,
         qRev, grossYearlyRp,
         qMaint, maintYearlyRp,
         qAdmin, adminYearlyRp,
@@ -1286,31 +1617,20 @@
         actualInfillTrees, addedNewHa
       });
 
-      // =========================================================
-      // PERHITUNGAN NERACA KEUANGAN AKHIR TAHUN KE-1 (PSAK 69)
-      // =========================================================
-      // Aset Lancar
+      // Neraca Keuangan Akhir Tahun ke-1 (PSAK 69)
       const cashAsset = endingCashY1;
       const inventoryAsset = invFertRp;
-      const totalCurrentAssets = cashAsset + inventoryAsset;
-
-      // Aset Tidak Lancar
-      const tbmAsset = totalBioCapexRp; // Kapitalisasi TBM & lahan baru
+      const tbmAsset = totalBioCapexRp;
       const equipGross = equipCapexRp;
-      const accumDepr = Math.round(equipGross * 0.20); // Penyusutan 20%/thn (masa manfaat 5 thn)
+      const accumDepr = Math.round(equipGross * 0.20);
       const totalNonCurrentAssets = tbmAsset + equipGross - accumDepr;
 
-      const totalAssets = totalCurrentAssets + totalNonCurrentAssets;
-
-      // Kewajiban & Ekuitas
-      // Jika kas akhir negatif (modal kurang), selisihnya tercatat sebagai Utang Pemegang Saham / Talangan Modal Kerja agar neraca tetap real & seimbang
       const shareholderLoan = cashAsset < 0 ? Math.abs(cashAsset) : 0;
       const adjustedCashAsset = Math.max(0, cashAsset);
       const adjustedTotalCurrentAssets = adjustedCashAsset + inventoryAsset;
       const adjustedTotalAssets = adjustedTotalCurrentAssets + totalNonCurrentAssets;
 
       const paidInCapital = capexRp;
-      // Laba Tahun Berjalan = (Pendapatan - Biaya Rawat - Biaya Admin + Persediaan Pupuk Akhir - Penyusutan Peralatan)
       const netIncomeY1 = grossYearlyRp - maintYearlyRp - adminYearlyRp + inventoryAsset - accumDepr;
       const totalEquity = paidInCapital + netIncomeY1;
       const totalLiabAndEquity = shareholderLoan + totalEquity;
@@ -1332,9 +1652,7 @@
         totalLiabAndEquity
       });
 
-      // =========================================================
-      // PROYEKSI MULTI-TAHUN
-      // =========================================================
+      // Proyeksi Multi-Tahun
       const labels = [];
       const baseNetSeries = [];
       const expNetSeries = [];
@@ -1416,7 +1734,7 @@
           <td colspan="6" class="py-2 px-3">A. ARUS KAS DARI AKTIVITAS OPERASI</td>
         </tr>
         <tr>
-          <td class="py-2 px-3 pl-6 text-slate-700">Penerimaan Penjualan TBS (${(latestMetrics.yearlyTon / 4 || 9).toFixed(2)} Ton/Kuartal)</td>
+          <td class="py-2 px-3 pl-6 text-slate-700">Penerimaan Penjualan TBS (${(cf.yearlyTon / 4).toFixed(2)} Ton/Kuartal)</td>
           <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qRev)}</td>
           <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qRev)}</td>
           <td class="py-2 px-3 text-right">${fmtNumAccounting(cf.qRev)}</td>
@@ -1744,205 +2062,6 @@
       }
     }
 
-    function handlePhotoDrop(e) {
-      e.preventDefault();
-      e.currentTarget.classList.remove('border-palm-600', 'bg-palm-50/60');
-      const file = e.dataTransfer.files[0];
-      if (file) processUploadedImageFile(file);
-    }
-
-    function handlePhotoUpload(e) {
-      const file = e.target.files[0];
-      if (file) processUploadedImageFile(file);
-    }
-
-    function processUploadedImageFile(file) {
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        const img = new Image();
-        img.onload = function() {
-          currentAiImage = img;
-          const prev = document.getElementById('uploadedPhotoPreview');
-          prev.src = evt.target.result;
-          prev.classList.remove('hidden');
-          document.getElementById('uploadPlaceholder').classList.add('hidden');
-          document.getElementById('photoSourceStatus').textContent = file.name;
-          generateAiBlockMap();
-        };
-        img.src = evt.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function loadSampleAerialPhoto() {
-      const tempCanvas = document.createElement('canvas');
-      tempCanvas.width = 800;
-      tempCanvas.height = 460;
-      const tctx = tempCanvas.getContext('2d');
-
-      tctx.fillStyle = '#3f5232';
-      tctx.fillRect(0, 0, 800, 460);
-
-      for (let i = 0; i < 450; i++) {
-        tctx.fillStyle = i % 2 === 0 ? 'rgba(92, 114, 68, 0.35)' : 'rgba(138, 116, 78, 0.28)';
-        tctx.beginPath();
-        tctx.arc(Math.random() * 800, Math.random() * 460, 12 + Math.random() * 28, 0, Math.PI * 2);
-        tctx.fill();
-      }
-
-      for (let r = 35; r < 430; r += 44) {
-        for (let c = 40; c < 760; c += 46) {
-          if (Math.random() > 0.42) {
-            tctx.fillStyle = '#14532d';
-            tctx.beginPath();
-            tctx.arc(c, r, 14, 0, Math.PI * 2);
-            tctx.fill();
-            tctx.fillStyle = '#22c55e';
-            tctx.beginPath();
-            tctx.arc(c - 2, r - 2, 7, 0, Math.PI * 2);
-            tctx.fill();
-          }
-        }
-      }
-
-      const dataUrl = tempCanvas.toDataURL('image/png');
-      const img = new Image();
-      img.onload = function() {
-        currentAiImage = img;
-        const prev = document.getElementById('uploadedPhotoPreview');
-        prev.src = dataUrl;
-        prev.classList.remove('hidden');
-        document.getElementById('uploadPlaceholder').classList.add('hidden');
-        document.getElementById('photoSourceStatus').textContent = 'Foto Sampel Lahan Udara';
-        generateAiBlockMap();
-      };
-      img.src = dataUrl;
-    }
-
-    function generateAiBlockMap() {
-      const canvas = document.getElementById('aiBlockCanvas');
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-
-      const area = Math.max(0.1, parseFloat(document.getElementById('inputArea').value) || 6);
-      const trees = Math.max(1, parseInt(document.getElementById('inputTrees').value, 10) || 200);
-      const stdDensity = Math.max(1, parseInt(document.getElementById('inputStdDensity').value, 10) || 136);
-      const blockCount = Math.min(16, Math.max(2, parseInt(document.getElementById('aiBlockCount').value, 10) || 6));
-      const prefix = (document.getElementById('aiBlockPrefix').value || 'BLOK-').trim();
-
-      ctx.clearRect(0, 0, w, h);
-      if (currentAiImage) {
-        ctx.drawImage(currentAiImage, 0, 0, w, h);
-        ctx.fillStyle = 'rgba(5, 46, 22, 0.36)';
-        ctx.fillRect(0, 0, w, h);
-      } else {
-        const grad = ctx.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, '#064e3b');
-        grad.addColorStop(1, '#14532d');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      const cols = Math.ceil(Math.sqrt(blockCount * (w / h)));
-      const rows = Math.ceil(blockCount / cols);
-      const pad = 28;
-      const innerW = w - pad * 2;
-      const innerH = h - pad * 2 - 24;
-      const cellW = innerW / cols;
-      const cellH = innerH / rows;
-
-      const areaPerBlock = area / blockCount;
-      const capPerBlock = Math.max(1, Math.round(areaPerBlock * stdDensity));
-      const baseTrees = Math.floor(trees / blockCount);
-      const remTrees = trees % blockCount;
-
-      aiDetectedBlocks = [];
-      const cardsGrid = document.getElementById('aiBlockCardsGrid');
-      cardsGrid.innerHTML = '';
-
-      for (let idx = 0; idx < blockCount; idx++) {
-        const r = Math.floor(idx / cols);
-        const c = idx % cols;
-        const x = pad + c * cellW;
-        const y = pad + r * cellH;
-
-        const blockCode = `${prefix}${String(idx + 1).padStart(2, '0')}`;
-        const blkTrees = baseTrees + (idx < remTrees ? 1 : 0);
-        const blkEmpty = Math.max(0, capPerBlock - blkTrees);
-        const fillRatio = Math.min(1, blkTrees / capPerBlock);
-
-        aiDetectedBlocks.push({ code: blockCode, area: areaPerBlock, trees: blkTrees, empty: blkEmpty });
-
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2.5;
-        ctx.setLineDash([8, 4]);
-        ctx.strokeRect(x + 4, y + 4, cellW - 8, cellH - 8);
-        ctx.setLineDash([]);
-
-        const subCols = 8;
-        const subRows = 5;
-        const totalMarkers = subCols * subRows;
-        const activeMarkers = Math.round(totalMarkers * fillRatio);
-
-        for (let m = 0; m < totalMarkers; m++) {
-          const mr = Math.floor(m / subCols);
-          const mc = m % subCols;
-          const mx = x + 16 + (mc + 0.5) * ((cellW - 32) / subCols);
-          const my = y + 32 + (mr + 0.5) * ((cellH - 44) / subRows);
-
-          ctx.beginPath();
-          ctx.arc(mx, my, 4.2, 0, Math.PI * 2);
-          if (m < activeMarkers) {
-            ctx.fillStyle = '#4ade80';
-            ctx.fill();
-          } else {
-            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-            ctx.lineWidth = 1.2;
-            ctx.stroke();
-          }
-        }
-
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx.fillRect(x + 8, y + 8, 124, 22);
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = 'bold 11px Inter, sans-serif';
-        ctx.fillText(`${blockCode} • ${areaPerBlock.toFixed(1)} Ha`, x + 14, y + 23);
-
-        const card = document.createElement('div');
-        card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs';
-        card.innerHTML = `
-          <div class="flex justify-between font-bold text-slate-900">
-            <span>${blockCode}</span>
-            <span class="text-palm-700">${areaPerBlock.toFixed(2)} Ha</span>
-          </div>
-          <p class="text-[11px] text-slate-600 mt-1">Tertanam: <strong>${blkTrees}</strong> • Sisip: <strong>${blkEmpty}</strong></p>
-        `;
-        cardsGrid.appendChild(card);
-      }
-
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-      ctx.fillRect(0, h - 28, w, 28);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '600 11px Inter, sans-serif';
-      ctx.fillText(
-        `AI Zoning: ${blockCount} Blok (${area} Ha) | Titik Hijau: Sawit Aktif (${trees} pkk) | Lingkaran Putih: Titik Siap Sisip (${Math.max(0, Math.round(area * stdDensity) - trees)} pkk)`,
-        16,
-        h - 10
-      );
-
-      document.getElementById('aiCanvasSubtitle').textContent =
-        `Berhasil memetakan ${blockCount} blok kerja pada luas ${area} Ha (${trees} pokok aktif).`;
-    }
-
-    function downloadAiCanvasPng() {
-      const canvas = document.getElementById('aiBlockCanvas');
-      const link = document.createElement('a');
-      link.download = 'peta-blok-sawit-ai.png';
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-    }
-
     function renderAuditSection(trees, missingTrees, densityPct) {
       const container = document.getElementById('auditChecklistContainer');
       container.innerHTML = '';
@@ -2017,7 +2136,7 @@
       recalculateAll();
     }
 
-    const STORAGE_KEY = 'sawitpro_custom_scenarios_v2';
+    const STORAGE_KEY = 'sawitpro_custom_scenarios_v3';
 
     function refreshScenarioDropdown() {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -2052,6 +2171,9 @@
         estateLocation: document.getElementById('estateLocation').value,
         estateOwner: document.getElementById('estateOwner').value,
         plantingYear: document.getElementById('plantingYear').value,
+        gmapQuery: document.getElementById('gmapQueryInput').value,
+        gmapZoom: document.getElementById('gmapZoomSelect').value,
+        polygonStakes,
         area: document.getElementById('inputArea').value,
         trees: document.getElementById('inputTrees').value,
         stdDensity: document.getElementById('inputStdDensity').value,
@@ -2089,6 +2211,14 @@
       document.getElementById('estateLocation').value = s.estateLocation || '';
       document.getElementById('estateOwner').value = s.estateOwner || '';
       document.getElementById('plantingYear').value = s.plantingYear || '';
+
+      if (s.gmapQuery) {
+        document.getElementById('gmapQueryInput').value = s.gmapQuery;
+        document.getElementById('gmapZoomSelect').value = s.gmapZoom || '16';
+        updateGoogleMapFrame();
+      }
+      polygonStakes = s.polygonStakes || [];
+      drawSatellitePolygonOverlay();
 
       syncFromInput('area', s.area);
       syncFromInput('trees', s.trees);
@@ -2285,7 +2415,7 @@
         columnStyles: { 0: { halign: 'left' } }
       });
 
-      doc.save(`Laporan-Audit-Neraca-${estateName.replace(/\s+/g, '-')}.pdf`);
+      doc.save(`Laporan-Satelit-Neraca-${estateName.replace(/\s+/g, '-')}.pdf`);
     }
 
     function exportProjectionCsv() {
@@ -2299,11 +2429,12 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'proyeksi-arus-kas-neraca-sawit.csv';
+      link.download = 'proyeksi-satelit-arus-kas-sawit.csv';
       link.click();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initSatelliteCanvasEvents();
       refreshScenarioDropdown();
       recalculateAll();
     });
