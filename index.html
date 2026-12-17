@@ -247,8 +247,18 @@
           <div id="step-3" class="step-panel hidden space-y-3 text-xs">
             <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-sky-50 border border-sky-200 cursor-pointer">
               <input id="autoOsmToggle" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-sky-700" />
-              <span><strong class="text-sky-900">Deteksi Otomatis Sungai &amp; Jalan (OSM)</strong><br><span class="text-[11px] text-sky-800/80">Otomatis memberi jarak aman sempadan sungai &amp; jalan saat pindai AI.</span></span>
+              <span><strong class="text-sky-900">Deteksi Otomatis Sungai &amp; Jalan (OSM)</strong><br><span class="text-[11px] text-sky-800/80">Membaca garis tengah sungai + badan air/tepi sungai asli agar titik tidak jatuh di air.</span></span>
             </label>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sempadan Tepi Air (m)</label>
+                <input id="riverBankBuf" type="number" step="5" min="10" max="200" value="35" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sempadan Garis Sungai (m)</label>
+                <input id="riverLineBuf" type="number" step="10" min="20" max="300" value="120" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold" />
+              </div>
+            </div>
             <p class="text-slate-600 leading-relaxed">Atau tambahkan secara manual bagian yang tidak boleh ditanami sawit:</p>
             <div class="grid grid-cols-2 gap-2">
               <button onclick="startDraw('zona')" class="py-2 px-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">+ Area Larangan</button>
@@ -652,6 +662,7 @@
 
     function clearAllMapData() {
       estatePolygon = []; exclusionZones = []; redPins = []; aiPoints = [];
+      if (typeof grpOsm !== 'undefined') grpOsm.clearLayers();
       renderMapLayers();
       document.getElementById('landSummaryCard').classList.add('hidden');
       document.getElementById('heroArea').textContent = '0,00 Ha';
@@ -705,8 +716,8 @@
 
     async function fetchOsmObstacles(bbox) {
       const [w, s, e, n] = bbox;
-      const pad = 0.002;
-      const q = `[out:json][timeout:18];(way["waterway"~"^(river|stream|canal)$"](${s-pad},${w-pad},${n+pad},${e+pad});way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|track)$"](${s-pad},${w-pad},${n+pad},${e+pad}););out geom;`;
+      const pad = 0.003;
+      const q = `[out:json][timeout:20];(way["waterway"~"^(river|stream|canal|riverbank)$"](${s-pad},${w-pad},${n+pad},${e+pad});way["natural"="water"](${s-pad},${w-pad},${n+pad},${e+pad});way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|track)$"](${s-pad},${w-pad},${n+pad},${e+pad}););out geom;`;
       const endpoints = [
         'https://overpass-api.de/api/interpreter',
         'https://overpass.kumi.systems/api/interpreter'
@@ -747,26 +758,42 @@
       if (useOsm) {
         toast('Memindai sungai & jalan otomatis di sekitar kebun...');
         const elements = await fetchOsmObstacles(bbox);
+        const bankBufM = Math.max(10, parseFloat(document.getElementById('riverBankBuf')?.value) || 35);
+        const lineBufM = Math.max(20, parseFloat(document.getElementById('riverLineBuf')?.value) || 120);
         elements.forEach(el => {
           if (!el.geometry || el.geometry.length < 2) return;
           const coords = el.geometry.map(g => [g.lon, g.lat]);
-          const line = turf.lineString(coords);
-          if (el.tags && el.tags.waterway) {
+          const tags = el.tags || {};
+          const isWaterPoly = (tags.natural === 'water' || tags.waterway === 'riverbank') && coords.length >= 4;
+          if (isWaterPoly) {
             riverCount++;
-            const bufM = el.tags.waterway === 'river' ? 100 : 50;
+            const closed = coords.slice();
+            const first = closed[0], last = closed[closed.length - 1];
+            if (first[0] !== last[0] || first[1] !== last[1]) closed.push(first);
             try {
-              const buf = turf.buffer(line, bufM / 1000, { units: 'kilometers', steps: 6 });
+              const wPoly = turf.polygon([closed]);
+              const buf = turf.buffer(wPoly, bankBufM / 1000, { units: 'kilometers', steps: 6 });
+              exclPolys.push(buf);
+              L.geoJSON(buf, { style: { color: '#0284c7', weight: 1.5, fillOpacity: 0.32 }, interactive: false }).addTo(grpOsm);
+            } catch (err) {}
+          } else if (tags.waterway) {
+            riverCount++;
+            const bufM = tags.waterway === 'river' ? lineBufM : Math.round(lineBufM * 0.45);
+            try {
+              const line = turf.lineString(coords);
+              const buf = turf.buffer(line, bufM / 1000, { units: 'kilometers', steps: 8 });
               exclPolys.push(buf);
               L.geoJSON(buf, { style: { color: '#0284c7', weight: 1, fillOpacity: 0.25 }, interactive: false }).addTo(grpOsm);
             } catch (err) {}
             L.polyline(el.geometry.map(g => [g.lat, g.lon]), { color: '#0369a1', weight: 3 }).bindTooltip('Sungai (Sempadan ' + bufM + 'm)').addTo(grpOsm);
-          } else if (el.tags && el.tags.highway) {
+          } else if (tags.highway) {
             roadCount++;
             try {
-              const buf = turf.buffer(line, 5 / 1000, { units: 'kilometers', steps: 4 });
+              const line = turf.lineString(coords);
+              const buf = turf.buffer(line, 6 / 1000, { units: 'kilometers', steps: 4 });
               exclPolys.push(buf);
             } catch (err) {}
-            L.polyline(el.geometry.map(g => [g.lat, g.lon]), { color: '#f97316', weight: 2.5, dashArray: '4,4' }).bindTooltip('Jalan (Jarak aman 5m)').addTo(grpOsm);
+            L.polyline(el.geometry.map(g => [g.lat, g.lon]), { color: '#f97316', weight: 2.5, dashArray: '4,4' }).bindTooltip('Jalan (Jarak aman 6m)').addTo(grpOsm);
           }
         });
       }
