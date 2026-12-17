@@ -20,8 +20,8 @@
 
     /* Fading halus agar foto sawit golden hour menyatu mulus ke background terang */
     .hero-img-fade {
-      -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.42) 26%, rgba(0,0,0,1) 60%, rgba(0,0,0,1) 100%);
-      mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.42) 26%, rgba(0,0,0,1) 60%, rgba(0,0,0,1) 100%);
+      -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 26%, rgba(0,0,0,1) 60%, rgba(0,0,0,1) 100%);
+      mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 26%, rgba(0,0,0,1) 60%, rgba(0,0,0,1) 100%);
     }
     .hero-golden-overlay {
       background:
@@ -90,16 +90,16 @@
     </div>
   </header>
 
-  <!-- HERO SECTION (Foto Perkebunan Sawit Golden Hour Realistis) -->
+  <!-- HERO SECTION (Foto Aerial Perkebunan Kelapa Sawit Asli - Golden Hour) -->
   <section class="relative min-h-[88vh] flex items-center pt-16 overflow-hidden">
     <div class="absolute inset-0 z-0">
       <img
-        src="https://images.unsplash.com/photo-1605000797499-95a51c5269ae?auto=format&fit=crop&w=1920&q=85"
-        alt="Perkebunan Kelapa Sawit Golden Hour"
-        class="w-full h-full object-cover object-center hero-img-fade brightness-[1.04] contrast-[1.06] saturate-[1.15]"
+        src="https://images.pexels.com/photos/32444117/pexels-photo-32444117.jpeg?auto=compress&cs=tinysrgb&w=1920"
+        alt="Perkebunan Kelapa Sawit Aerial Golden Hour"
+        class="w-full h-full object-cover object-center hero-img-fade brightness-[1.06] contrast-[1.08] saturate-[1.18] sepia-[0.14]"
       />
-      <!-- Nuansa cahaya golden hour hangat -->
-      <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-amber-300/15 to-amber-400/25 pointer-events-none"></div>
+      <!-- Sentuhan cahaya golden hour hangat -->
+      <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-amber-300/18 to-amber-400/28 pointer-events-none"></div>
       <div class="absolute inset-0 hero-golden-overlay pointer-events-none"></div>
     </div>
 
@@ -145,7 +145,7 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
         </div>
         <h3 class="text-lg font-bold text-emerald-950 mb-2">Deteksi Menyeluruh Dalam Poligon</h3>
-        <p class="text-sm text-slate-600 leading-relaxed">Pemindaian mencakup 100% seluruh area batas poligon yang Anda gambar—tanpa terpotong—untuk menghitung tajuk dan titik sisip sehat.</p>
+        <p class="text-sm text-slate-600 leading-relaxed">Pemindaian mencakup 100% seluruh area batas poligon yang Anda gambar untuk menghitung tajuk eksisting dan titik sisip sehat.</p>
       </div>
       <div class="p-7 rounded-2xl bg-white border border-emerald-900/10 shadow-sm hover:shadow-md transition-all">
         <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4">
@@ -229,7 +229,7 @@
 
           <div class="grid grid-cols-2 gap-2">
             <button id="btnSavePolyToBlock" class="py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-semibold transition">
-              Simpan ke Blok
+              Impor ke Blok
             </button>
             <button id="btnResetDraw" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
               Hapus Poligon
@@ -264,11 +264,16 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
       <div>
         <h2 class="text-2xl sm:text-3xl font-bold text-emerald-950">Manajemen Blok Kerja</h2>
-        <p class="text-sm text-slate-600 mt-1">Tambah, ubah, atau hapus blok kerja. Semua perubahan otomatis terhubung ke neraca.</p>
+        <p class="text-sm text-slate-600 mt-1">Saat hasil deteksi AI diimpor, data otomatis di-reset dan dimulai dari Blok 1.</p>
       </div>
-      <button id="btnAddBlock" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition shadow-sm">
-        + Tambah Blok
-      </button>
+      <div class="flex items-center gap-2">
+        <button id="btnResetBlocks" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+          Reset Blok
+        </button>
+        <button id="btnAddBlock" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition shadow-sm">
+          + Tambah Blok
+        </button>
+      </div>
     </div>
 
     <div id="blocksContainer" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -336,11 +341,11 @@
             </thead>
             <tbody class="divide-y divide-emerald-900/10 text-slate-700">
               <tr>
-                <td class="px-5 py-3">Populasi Tajuk Terdeteksi (Hasil Scan AI)</td>
+                <td class="px-5 py-3">Total Tajuk Terdeteksi (Akumulasi Blok & Scan AI)</td>
                 <td id="rowDetected" class="px-5 py-3 text-right font-semibold text-emerald-700">0 Pokok</td>
               </tr>
               <tr>
-                <td class="px-5 py-3">Rekomendasi Tanam Sisip (Hasil Scan AI)</td>
+                <td class="px-5 py-3">Total Rekomendasi Tanam Sisip</td>
                 <td id="rowSisipCount" class="px-5 py-3 text-right font-semibold text-amber-600">0 Titik</td>
               </tr>
               <tr>
@@ -468,7 +473,7 @@
       document.getElementById('polyAreaDisplay').textContent = `${lastPolyHa.toFixed(2)} ha`;
     });
 
-    document.getElementById('btnResetDraw').addEventListener('click', () => {
+    function resetMapDetection() {
       polyPoints = [];
       lastPolyHa = 0;
       lastTreeCount = 0;
@@ -481,6 +486,10 @@
       document.getElementById('resSisip').textContent = '0 Titik';
       document.getElementById('resDensity').textContent = 'Menunggu Scan';
       document.getElementById('syncBadge').classList.add('hidden');
+    }
+
+    document.getElementById('btnResetDraw').addEventListener('click', () => {
+      resetMapDetection();
       updateNeraca();
     });
 
@@ -488,7 +497,7 @@
       document.getElementById('spacingVal').textContent = parseFloat(e.target.value).toFixed(1) + ' m';
     });
 
-    /* 3. DETEKSI MENYELURUH 100% POLIGON (Tanpa terpotong 500 titik) + AUTO SYNC KE NERACA */
+    /* 3. DETEKSI MENYELURUH 100% POLIGON + AUTO SYNC KE NERACA */
     document.getElementById('btnRunAI').addEventListener('click', () => {
       const overlay = document.getElementById('scanOverlay');
       overlay.classList.remove('hidden');
@@ -504,7 +513,7 @@
         const lngStep = spacingM / (111320 * Math.cos(midLat * Math.PI / 180));
 
         let trees = 0, sisip = 0, row = 0;
-        const maxSafety = 3500; // batas aman browser saja, bukan 500
+        const maxSafety = 3500;
 
         for (let lat = bounds.getSouth(); lat <= bounds.getNorth() && (trees + sisip) < maxSafety; lat += latStep * 0.92) {
           const offset = (row % 2) * (lngStep * 0.5);
@@ -539,33 +548,60 @@
         document.getElementById('resDensity').textContent = `${pct}% Terisi`;
         document.getElementById('syncBadge').classList.remove('hidden');
 
-        // Otomatis perbarui ringkasan lahan & oper ke neraca
         const areaText = usePoly ? `${lastPolyHa.toFixed(2)} ha` : 'Viewport aktif';
         document.getElementById('scanSummaryText').innerHTML =
           `Pemindaian selesai pada area <strong>${areaText}</strong> dengan jarak tanam <strong>${spacingM.toFixed(1)} m</strong>. ` +
           `Ditemukan <strong>${trees.toLocaleString('id-ID')} tajuk pohon sawit</strong> (kepadatan <strong>${pct}%</strong>) ` +
-          `dan rekomendasi <strong>${sisip.toLocaleString('id-ID')} titik sisip baru</strong> di celah kosong. Data sudah otomatis masuk ke perhitungan neraca di bawah.`;
+          `dan rekomendasi <strong>${sisip.toLocaleString('id-ID')} titik sisip baru</strong>. Klik <strong>Impor ke Blok</strong> untuk mencatatnya mulai dari Blok 1.`;
 
         updateNeraca();
       }, 850);
     });
 
-    /* 4. BLOK KERJA DINAMIS & NERACA */
+    /* 4. BLOK KERJA DINAMIS (AUTO RESET DARI BLOK 1 SAAT IMPOR DATA BARU) */
     let blocks = [
-      { id: 1, name: 'Blok A1 — Utara', area: 14.5, status: 'Aktif' },
-      { id: 2, name: 'Blok A2 — Timur', area: 18.2, status: 'Aktif' },
-      { id: 3, name: 'Blok B1 — Selatan', area: 11.8, status: 'Peremajaan' }
+      { id: 1, name: 'Blok A1 — Utara', area: 14.5, trees: 0, sisip: 0, status: 'Aktif' },
+      { id: 2, name: 'Blok A2 — Timur', area: 18.2, trees: 0, sisip: 0, status: 'Aktif' },
+      { id: 3, name: 'Blok B1 — Selatan', area: 11.8, trees: 0, sisip: 0, status: 'Peremajaan' }
     ];
     let nextId = 4;
+    let hasImportedNewData = false;
 
     document.getElementById('btnSavePolyToBlock').addEventListener('click', () => {
       if (lastPolyHa <= 0) {
         alert('Gambar minimal 3 titik poligon di peta terlebih dahulu.');
         return;
       }
-      blocks.push({ id: nextId++, name: `Blok Peta ${nextId - 1}`, area: Number(lastPolyHa.toFixed(2)), status: 'Aktif' });
+
+      // Saat pertama kali mengimpor hasil deteksi AI baru, reset blok lama dan mulai dari Blok 1
+      if (!hasImportedNewData) {
+        blocks = [];
+        nextId = 1;
+        hasImportedNewData = true;
+      }
+
+      const newBlockNumber = nextId++;
+      blocks.push({
+        id: newBlockNumber,
+        name: `Blok ${newBlockNumber}`,
+        area: Number(lastPolyHa.toFixed(2)),
+        trees: lastTreeCount,
+        sisip: lastSisipCount,
+        status: 'Aktif'
+      });
+
+      // Reset hasil deteksi AI & poligon di peta agar siap untuk input blok berikutnya
+      resetMapDetection();
       renderBlocks();
-      document.getElementById('neraca-pemodelan').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('blok-kerja').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('btnResetBlocks').addEventListener('click', () => {
+      blocks = [];
+      nextId = 1;
+      hasImportedNewData = true;
+      resetMapDetection();
+      renderBlocks();
     });
 
     function formatRp(val) {
@@ -576,6 +612,11 @@
 
     function updateNeraca() {
       const totalArea = blocks.reduce((s, b) => s + (Number(b.area) || 0), 0);
+      const blockTrees = blocks.reduce((s, b) => s + (Number(b.trees) || 0), 0);
+      const blockSisip = blocks.reduce((s, b) => s + (Number(b.sisip) || 0), 0);
+      const totalTrees = blockTrees + lastTreeCount;
+      const totalSisip = blockSisip + lastSisipCount;
+
       const price = Number(document.getElementById('inpPrice').value) || 0;
       const yieldHa = Number(document.getElementById('inpYield').value) || 0;
       const costHa = (Number(document.getElementById('inpCostHa').value) || 0) * 1e6;
@@ -585,14 +626,14 @@
       const produksiTon = totalArea * yieldHa;
       const revenue = produksiTon * 1000 * price;
       const biayaRawat = totalArea * costHa;
-      const biayaSisip = lastSisipCount * seedCost;
+      const biayaSisip = totalSisip * seedCost;
       const net = revenue - biayaRawat - biayaSisip;
 
-      document.getElementById('kpiArea').textContent = totalArea.toFixed(1) + ' ha';
+      document.getElementById('kpiArea').textContent = totalArea.toFixed(2) + ' ha';
       document.getElementById('kpiRevenue').textContent = formatRp(revenue);
       document.getElementById('kpiProfit').textContent = formatRp(net);
-      document.getElementById('rowDetected').textContent = lastTreeCount.toLocaleString('id-ID') + ' Pokok';
-      document.getElementById('rowSisipCount').textContent = lastSisipCount.toLocaleString('id-ID') + ' Titik';
+      document.getElementById('rowDetected').textContent = totalTrees.toLocaleString('id-ID') + ' Pokok';
+      document.getElementById('rowSisipCount').textContent = totalSisip.toLocaleString('id-ID') + ' Titik';
       document.getElementById('rowPopulasi').textContent = populasi.toLocaleString('id-ID') + ' Pokok';
       document.getElementById('rowProduksi').textContent = produksiTon.toFixed(1) + ' Ton';
       document.getElementById('rowBiayaRawat').textContent = formatRp(biayaRawat);
@@ -603,6 +644,12 @@
     function renderBlocks() {
       const c = document.getElementById('blocksContainer');
       c.innerHTML = '';
+      if (blocks.length === 0) {
+        c.innerHTML = '<div class="col-span-full p-6 rounded-2xl border border-dashed border-emerald-900/20 text-center text-sm text-slate-500">Belum ada blok kerja. Gambar poligon di peta dan klik <strong>Impor ke Blok</strong> untuk memulai dari Blok 1.</div>';
+        updateNeraca();
+        return;
+      }
+
       blocks.forEach(b => {
         const card = document.createElement('div');
         card.className = 'p-4 rounded-2xl bg-white border border-emerald-900/10 shadow-sm space-y-3';
@@ -615,7 +662,7 @@
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div>
               <label class="text-slate-500 block mb-1">Luas (ha)</label>
-              <input type="number" step="0.1" min="0" value="${b.area}" data-id="${b.id}" data-field="area"
+              <input type="number" step="0.01" min="0" value="${b.area}" data-id="${b.id}" data-field="area"
                 class="blk-in w-full px-2.5 py-1.5 rounded-lg bg-[#f6f8f5] border border-emerald-900/15 text-slate-900 focus:border-emerald-600 focus:outline-none" />
             </div>
             <div>
@@ -628,6 +675,11 @@
               </select>
             </div>
           </div>
+          ${(b.trees > 0 || b.sisip > 0) ? `
+            <div class="pt-2 border-t border-emerald-900/10 flex justify-between text-[11px] text-slate-600">
+              <span>Tajuk: <strong class="text-emerald-700">${b.trees}</strong></span>
+              <span>Titik Sisip: <strong class="text-amber-600">${b.sisip}</strong></span>
+            </div>` : ''}
         `;
         c.appendChild(card);
       });
@@ -651,7 +703,8 @@
     }
 
     document.getElementById('btnAddBlock').addEventListener('click', () => {
-      blocks.push({ id: nextId++, name: `Blok Baru ${nextId - 1}`, area: 10.0, status: 'Pengembangan' });
+      const n = nextId++;
+      blocks.push({ id: n, name: `Blok ${n}`, area: 10.0, trees: 0, sisip: 0, status: 'Pengembangan' });
       renderBlocks();
     });
 
