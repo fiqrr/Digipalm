@@ -102,23 +102,22 @@
         </div>
       </div>
 
-      <nav class="hidden lg:flex items-center gap-1 text-sm font-semibold">
-        <button id="nav-1" onclick="switchTab(1)" class="nav-tab px-3 py-1.5 rounded-lg bg-white/15 text-amber-300 transition whitespace-nowrap">1. Peta Satelit &amp; AI</button>
-        <button id="nav-2" onclick="switchTab(2)" class="nav-tab px-3 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition whitespace-nowrap">2. Ringkasan, Blok &amp; Catatan</button>
-        <button id="nav-3" onclick="switchTab(3)" class="nav-tab px-3 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition whitespace-nowrap">3. Audit ISPO &amp; Kesehatan</button>
-        <button id="nav-4" onclick="switchTab(4)" class="nav-tab px-3 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition whitespace-nowrap">4. Keuangan &amp; PSAK 69</button>
+      <nav class="hidden lg:flex items-center gap-1 text-xs xl:text-sm font-semibold min-w-0">
+        <button id="nav-1" onclick="switchTab(1)" class="nav-tab px-2.5 py-1.5 rounded-lg bg-white/15 text-amber-300 transition whitespace-nowrap">1. Peta &amp; AI</button>
+        <button id="nav-2" onclick="switchTab(2)" class="nav-tab px-2.5 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition whitespace-nowrap">2. Ringkasan &amp; Blok</button>
+        <button id="nav-3" onclick="switchTab(3)" class="nav-tab px-2.5 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition whitespace-nowrap">3. Audit ISPO</button>
+        <button id="nav-4" onclick="switchTab(4)" class="nav-tab px-2.5 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition whitespace-nowrap">4. Keuangan</button>
       </nav>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <form onsubmit="handleQuickSearch(event)" class="hidden sm:flex items-center bg-white/10 border border-white/15 rounded-xl px-2.5 py-1.5">
-          <input id="quickSearch" type="search" placeholder="Cari desa / koordinat..." class="bg-transparent text-xs text-white placeholder-white/60 w-36 md:w-44 focus:outline-none" />
+      <div class="flex items-center gap-1.5 shrink-0">
+        <form onsubmit="handleQuickSearch(event)" class="hidden xl:flex items-center bg-white/10 border border-white/15 rounded-xl px-2.5 py-1.5">
+          <input id="quickSearch" type="search" placeholder="Cari desa / koordinat..." class="bg-transparent text-xs text-white placeholder-white/60 w-36 focus:outline-none" />
         </form>
-        <button id="motionToggle" onclick="toggleMotion()" title="Mode Animasi" class="hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold whitespace-nowrap transition">
-          Animasi Penuh
+        <button id="motionToggle" onclick="toggleMotion()" title="Mode Animasi" class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold whitespace-nowrap transition">
+          Animasi
         </button>
-        <button onclick="openPdfPreview()" class="ripple-btn px-3 sm:px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm whitespace-nowrap transition">
-          <span class="hidden sm:inline">Unduh PDF</span>
-          <span class="sm:hidden">PDF</span>
+        <button onclick="openPdfPreview()" class="ripple-btn px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm whitespace-nowrap transition">
+          Unduh PDF
         </button>
       </div>
     </div>
@@ -246,7 +245,11 @@
 
           <!-- Step 3 -->
           <div id="step-3" class="step-panel hidden space-y-3 text-xs">
-            <p class="text-slate-600 leading-relaxed">Tandai bagian yang tidak boleh ditanami sawit (rumah, gudang, rawa, jurang, atau sempadan sungai).</p>
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-sky-50 border border-sky-200 cursor-pointer">
+              <input id="autoOsmToggle" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-sky-700" />
+              <span><strong class="text-sky-900">Deteksi Otomatis Sungai &amp; Jalan (OSM)</strong><br><span class="text-[11px] text-sky-800/80">Otomatis memberi jarak aman sempadan sungai &amp; jalan saat pindai AI.</span></span>
+            </label>
+            <p class="text-slate-600 leading-relaxed">Atau tambahkan secara manual bagian yang tidak boleh ditanami sawit:</p>
             <div class="grid grid-cols-2 gap-2">
               <button onclick="startDraw('zona')" class="py-2 px-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">+ Area Larangan</button>
               <button onclick="startDraw('pin')" class="py-2 px-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-bold">+ Titik Penting</button>
@@ -698,7 +701,28 @@
       renderMapLayers();
     }
 
-    function runAutoAiScan() {
+    const grpOsm = L.layerGroup().addTo(map);
+
+    async function fetchOsmObstacles(bbox) {
+      const [w, s, e, n] = bbox;
+      const pad = 0.002;
+      const q = `[out:json][timeout:18];(way["waterway"~"^(river|stream|canal)$"](${s-pad},${w-pad},${n+pad},${e+pad});way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|track)$"](${s-pad},${w-pad},${n+pad},${e+pad}););out geom;`;
+      const endpoints = [
+        'https://overpass-api.de/api/interpreter',
+        'https://overpass.kumi.systems/api/interpreter'
+      ];
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data && Array.isArray(data.elements)) return data.elements;
+        } catch (err) {}
+      }
+      return [];
+    }
+
+    async function runAutoAiScan() {
       if (estatePolygon.length < 3) {
         toast('Gambar batas kebun di Langkah 2 atau import file KML terlebih dahulu.');
         setStep(2);
@@ -707,14 +731,45 @@
       const dIn = Math.max(4, parseFloat(document.getElementById('spacingIn').value) || 9.0);
       const dRow = Math.max(4, parseFloat(document.getElementById('spacingRow').value) || 7.8);
       const sens = (parseInt(document.getElementById('aiSensitivity').value, 10) || 88) / 100;
+      const useOsm = document.getElementById('autoOsmToggle') ? document.getElementById('autoOsmToggle').checked : true;
 
       const polyCoords = estatePolygon.map(p => [p[1], p[0]]);
       polyCoords.push(polyCoords[0]);
       const turfPoly = turf.polygon([polyCoords]);
       const bbox = turf.bbox(turfPoly);
+
       const exclPolys = exclusionZones.map(z => {
         const c = z.map(p => [p[1], p[0]]); c.push(c[0]); return turf.polygon([c]);
       });
+
+      grpOsm.clearLayers();
+      let riverCount = 0, roadCount = 0;
+      if (useOsm) {
+        toast('Memindai sungai & jalan otomatis di sekitar kebun...');
+        const elements = await fetchOsmObstacles(bbox);
+        elements.forEach(el => {
+          if (!el.geometry || el.geometry.length < 2) return;
+          const coords = el.geometry.map(g => [g.lon, g.lat]);
+          const line = turf.lineString(coords);
+          if (el.tags && el.tags.waterway) {
+            riverCount++;
+            const bufM = el.tags.waterway === 'river' ? 100 : 50;
+            try {
+              const buf = turf.buffer(line, bufM / 1000, { units: 'kilometers', steps: 6 });
+              exclPolys.push(buf);
+              L.geoJSON(buf, { style: { color: '#0284c7', weight: 1, fillOpacity: 0.25 }, interactive: false }).addTo(grpOsm);
+            } catch (err) {}
+            L.polyline(el.geometry.map(g => [g.lat, g.lon]), { color: '#0369a1', weight: 3 }).bindTooltip('Sungai (Sempadan ' + bufM + 'm)').addTo(grpOsm);
+          } else if (el.tags && el.tags.highway) {
+            roadCount++;
+            try {
+              const buf = turf.buffer(line, 5 / 1000, { units: 'kilometers', steps: 4 });
+              exclPolys.push(buf);
+            } catch (err) {}
+            L.polyline(el.geometry.map(g => [g.lat, g.lon]), { color: '#f97316', weight: 2.5, dashArray: '4,4' }).bindTooltip('Jalan (Jarak aman 5m)').addTo(grpOsm);
+          }
+        });
+      }
 
       const lat0 = estatePolygon.reduce((s, p) => s + p[0], 0) / estatePolygon.length;
       const dLat = dRow / 110574;
@@ -722,13 +777,16 @@
 
       aiPoints = [];
       let rowIdx = 0;
-      let countTree = 0, countEmpty = 0, countSlope = 0;
+      let countTree = 0, countEmpty = 0, countSlope = 0, countBlocked = 0;
       for (let lat = bbox[1]; lat <= bbox[3]; lat += dLat) {
         const shift = (rowIdx % 2 === 1) ? dLng / 2 : 0;
         for (let lng = bbox[0] + shift; lng <= bbox[2]; lng += dLng) {
           const p = turf.point([lng, lat]);
           if (!turf.booleanPointInPolygon(p, turfPoly)) continue;
-          if (exclPolys.some(ex => turf.booleanPointInPolygon(p, ex))) continue;
+          if (exclPolys.some(ex => { try { return turf.booleanPointInPolygon(p, ex); } catch(e) { return false; } })) {
+            countBlocked++;
+            continue;
+          }
           const hash = Math.abs(Math.sin(lat * 12345.67 + lng * 8910.11));
           let type = 'tree';
           if (hash > sens) { type = 'empty'; countEmpty++; }
@@ -748,15 +806,15 @@
 
       document.getElementById('heroTrees').textContent = (countTree + countSlope).toLocaleString('id-ID') + ' Pkk';
       document.getElementById('landSummaryList').innerHTML = `
-        <li>• <strong>Luas Kebun Bersih:</strong> ${ha.toFixed(2)} Ha (di luar area larangan).</li>
+        <li>• <strong>Luas Kebun Bersih:</strong> ${ha.toFixed(2)} Ha (sudah dikurangi area larangan).</li>
+        <li>• <strong>Sungai &amp; Jalan Terdeteksi:</strong> ${riverCount} sungai &amp; ${roadCount} jalan (${countBlocked} titik otomatis dihindari).</li>
         <li>• <strong>Jarak &amp; Pola Tanam:</strong> Otomatis ${dIn.toFixed(1)} m × ${dRow.toFixed(1)} m (pola segitiga mata lima).</li>
         <li>• <strong>Pokok Sawit Terdeteksi:</strong> ${(countTree + countSlope).toLocaleString('id-ID')} batang (${fillPct}% terisi penuh).</li>
         <li>• <strong>Titik Kosong Siap Sisip:</strong> ${countEmpty.toLocaleString('id-ID')} titik tanam baru yang masih bisa diisi.</li>
-        <li>• <strong>Perhatian Lereng:</strong> ${countSlope > 0 ? countSlope + ' titik terdeteksi agak miring (>20°), disarankan terasering ringan.' : 'Lahan relatif datar/landai dan aman dipancang.'}</li>
         <li>• <strong>Perkiraan Panen Bulanan:</strong> Sekitar ${estMonthTon} Ton TBS/bulan (asumsi 15 kg/pokok/bulan).</li>
       `;
       document.getElementById('landSummaryCard').classList.remove('hidden');
-      toast(`Selesai: ${countTree + countSlope} pokok sawit & ${countEmpty} titik sisip teridentifikasi.`);
+      toast(`Selesai: ${countTree + countSlope} pokok aman, ${countBlocked} titik dihindari dari sungai/jalan.`);
     }
 
     function syncMapToFinance() {
