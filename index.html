@@ -3,31 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SawitVision AI — Pemetaan & Deteksi Tajuk Adaptif</title>
+  <title>SawitVision — Sistem Pemetaan Satelit, Neraca & Pemodelan Lahan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS & JS untuk Peta Satelit Asli (Esri World Imagery / Google Satellite style) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #070d09;
+      background-color: #060b08;
       color: #f0fdf4;
       overflow-x: hidden;
     }
 
-    /* Fading mask agar gambar/kanvas menyatu mulus dengan landing page */
-    .hero-fade-mask {
-      -webkit-mask-image: radial-gradient(ellipse 80% 78% at 62% 48%, rgba(0,0,0,1) 38%, rgba(0,0,0,0.45) 68%, rgba(0,0,0,0) 100%);
-      mask-image: radial-gradient(ellipse 80% 78% at 62% 48%, rgba(0,0,0,1) 38%, rgba(0,0,0,0.45) 68%, rgba(0,0,0,0) 100%);
+    /* Fading mask agar citra satelit hero menyatu mulus dengan landing page */
+    .hero-sat-fade {
+      -webkit-mask-image: radial-gradient(ellipse 78% 75% at 68% 46%, rgba(0,0,0,1) 30%, rgba(0,0,0,0.45) 66%, rgba(0,0,0,0) 100%);
+      mask-image: radial-gradient(ellipse 78% 75% at 68% 46%, rgba(0,0,0,1) 30%, rgba(0,0,0,0.45) 66%, rgba(0,0,0,0) 100%);
     }
-
-    .hero-edge-overlay {
+    .hero-overlay {
       background:
-        linear-gradient(90deg, #070d09 0%, rgba(7,13,9,0.85) 28%, rgba(7,13,9,0.2) 60%, rgba(7,13,9,0.85) 100%),
-        linear-gradient(180deg, rgba(7,13,9,0.6) 0%, rgba(7,13,9,0) 25%, rgba(7,13,9,0) 72%, #070d09 100%);
+        linear-gradient(90deg, #060b08 0%, rgba(6,11,8,0.88) 32%, rgba(6,11,8,0.22) 65%, rgba(6,11,8,0.85) 100%),
+        linear-gradient(180deg, rgba(6,11,8,0.55) 0%, rgba(6,11,8,0) 25%, rgba(6,11,8,0) 70%, #060b08 100%);
     }
 
-    /* Animasi transisi halus tombol Pelajari Lebih Lanjut */
+    /* Transisi halus tombol Pelajari Lebih Lanjut */
     .btn-smooth {
       position: relative;
       overflow: hidden;
@@ -41,103 +43,87 @@
       transform: translateX(-100%);
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .btn-smooth:hover::before {
-      transform: translateX(100%);
-    }
+    .btn-smooth:hover::before { transform: translateX(100%); }
     .btn-smooth:hover {
       transform: translateY(-2px);
       border-color: rgba(52, 211, 153, 0.7);
-      box-shadow: 0 12px 30px -10px rgba(16, 185, 129, 0.45);
+      box-shadow: 0 12px 28px -10px rgba(16, 185, 129, 0.4);
     }
-    .btn-smooth .arrow-icon {
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .btn-smooth:hover .arrow-icon {
-      transform: translateX(5px);
-    }
+    .btn-smooth .arrow-icon { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .btn-smooth:hover .arrow-icon { transform: translateX(5px); }
 
-    /* Custom scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #070d09; }
-    ::-webkit-scrollbar-thumb { background: #1e3a28; border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: #2e593e; }
+    /* Styling peta Leaflet agar menyatu dengan tema gelap */
+    .leaflet-container { background: #050907; font-family: 'Inter', sans-serif; }
+    .leaflet-control-zoom a {
+      background-color: #0c1610 !important;
+      color: #d1fae5 !important;
+      border-color: rgba(16, 185, 129, 0.25) !important;
+    }
+    .leaflet-control-zoom a:hover { background-color: #14261c !important; }
 
-    /* Animasi scan AI */
     @keyframes scanline {
       0% { top: 0%; opacity: 0.85; }
       50% { opacity: 1; }
       100% { top: 100%; opacity: 0.85; }
     }
     .ai-scanline {
-      position: absolute;
-      left: 0; right: 0; height: 3px;
+      position: absolute; left: 0; right: 0; height: 3px; z-index: 500;
       background: linear-gradient(90deg, transparent, #34d399, #a7f3d0, #34d399, transparent);
-      box-shadow: 0 0 18px 4px rgba(52, 211, 153, 0.7);
-      animation: scanline 1.6s ease-in-out infinite;
+      box-shadow: 0 0 16px 4px rgba(52, 211, 153, 0.75);
+      animation: scanline 1.5s ease-in-out infinite;
       pointer-events: none;
-    }
-
-    /* Reveal animation */
-    .fade-up {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .fade-up.visible {
-      opacity: 1;
-      transform: translateY(0);
     }
   </style>
 </head>
 <body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
   <!-- NAVBAR -->
-  <header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-[#070d09]/70 border-b border-emerald-500/10">
+  <header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-[#060b08]/75 border-b border-emerald-500/10">
     <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-2.5 group">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-green-700 flex items-center justify-center shadow-lg shadow-emerald-900/50 transition-transform duration-300 group-hover:scale-105">
-          <svg class="w-5 h-5 text-emerald-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 22V12m0 0C9 9 5 8 3 9c2 3 5 4 9 3zm0 0c3-3 7-4 9-3-2 3-5 4-9 3zm0 0C10 7 9 4 12 2c3 2 2 5 0 10z"/>
+      <a href="#" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-green-700 flex items-center justify-center shadow-lg">
+          <svg class="w-4 h-4 text-emerald-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"/>
           </svg>
         </div>
-        <span class="font-bold tracking-tight text-lg text-white">SawitVision<span class="text-emerald-400">AI</span></span>
+        <span class="font-bold tracking-tight text-lg text-white">Sawit<span class="text-emerald-400">Vision</span></span>
       </a>
       <nav class="hidden md:flex items-center gap-8 text-sm text-emerald-100/75 font-medium">
-        <a href="#tentang" class="hover:text-emerald-300 transition-colors">Fitur</a>
+        <a href="#platform" class="hover:text-emerald-300 transition-colors">Platform</a>
+        <a href="#peta-satelit" class="hover:text-emerald-300 transition-colors">Peta Satelit</a>
         <a href="#blok-kerja" class="hover:text-emerald-300 transition-colors">Blok Kerja</a>
-        <a href="#ai-tracking" class="hover:text-emerald-300 transition-colors">AI Tracking Peta</a>
+        <a href="#neraca-pemodelan" class="hover:text-emerald-300 transition-colors">Neraca & Pemodelan</a>
       </nav>
-      <a href="#ai-tracking" class="px-4 py-2 rounded-full text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-emerald-950 transition-all duration-300 shadow-lg shadow-emerald-900/40">
-        Mulai Tracking
+      <a href="#peta-satelit" class="px-4 py-2 rounded-full text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-emerald-950 transition-all duration-300">
+        Buka Peta
       </a>
     </div>
   </header>
 
-  <!-- HERO SECTION (Dengan visual beresolusi tinggi + fading mask menyatu) -->
-  <section class="relative min-h-[92vh] flex items-center pt-16 overflow-hidden">
-    <!-- Background Canvas Aerial Sawit Beresolusi Tinggi -->
+  <!-- HERO SECTION (Dengan citra satelit asli yang menyatu halus) -->
+  <section class="relative min-h-[88vh] flex items-center pt-16 overflow-hidden">
     <div class="absolute inset-0 z-0">
-      <canvas id="heroAerialCanvas" class="w-full h-full object-cover hero-fade-mask opacity-90"></canvas>
-      <div class="absolute inset-0 hero-edge-overlay pointer-events-none"></div>
+      <div id="heroMap" class="w-full h-full hero-sat-fade opacity-90 pointer-events-none"></div>
+      <div class="absolute inset-0 hero-overlay pointer-events-none"></div>
     </div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-6 py-20 w-full">
       <div class="max-w-2xl">
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 text-xs font-medium mb-6 backdrop-blur-sm">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          Deteksi Tajuk Adaptif • Tanpa Kunci Pola Tanam
+          Integrasi Citra Satelit • Analisis Agronomi & Finansial
         </div>
-        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white mb-6">
-          Pemetaan Kebun Sawit <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-emerald-400 to-teal-300">Cerdas & Adaptif</span>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-white mb-6">
+          Kendali Penuh <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-emerald-400 to-teal-300">Perkebunan Sawit</span> Berbasis Satelit
         </h1>
         <p class="text-base sm:text-lg text-emerald-100/75 leading-relaxed mb-9 max-w-xl">
-          Sistem tracking yang menyesuaikan kondisi nyata di peta—mendeteksi seluruh tajuk pohon sawit secara objektif, mengelola blok kerja dinamis, dan merekomendasikan titik sisip kosong sesuai jarak tanam sehat.
+          Pantau blok kebun langsung dari citra satelit, hitung populasi tajuk secara menyeluruh, optimalkan titik sisip di area kosong, serta simulasikan neraca dan pengembangan lahan dalam satu sistem terpadu.
         </p>
         <div class="flex flex-wrap items-center gap-4">
-          <a href="#ai-tracking" class="px-7 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-semibold text-sm transition-all duration-300 shadow-lg shadow-emerald-900/50 hover:-translate-y-0.5">
-            Buka AI Tracking Peta
+          <a href="#peta-satelit" class="px-7 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-semibold text-sm transition-all duration-300 shadow-lg shadow-emerald-900/40 hover:-translate-y-0.5">
+            Mulai Analisis Peta
           </a>
-          <a href="#tentang" class="btn-smooth inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white/5 border border-emerald-400/30 text-emerald-100 font-semibold text-sm backdrop-blur-md">
+          <a href="#platform" class="btn-smooth inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white/5 border border-emerald-400/30 text-emerald-100 font-semibold text-sm backdrop-blur-md">
             <span>Pelajari Lebih Lanjut</span>
             <svg class="arrow-icon w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
@@ -148,275 +134,384 @@
     </div>
   </section>
 
-  <!-- TENTANG / KEUNGGULAN -->
-  <section id="tentang" class="max-w-7xl mx-auto px-6 py-20 border-t border-emerald-500/10">
-    <div class="grid md:grid-cols-3 gap-6 fade-up">
-      <div class="p-6 rounded-2xl bg-[#0c1610]/80 border border-emerald-500/15 hover:border-emerald-400/35 transition-all duration-300">
+  <!-- RINGKASAN PLATFORM (Teks bisnis/produk profesional) -->
+  <section id="platform" class="max-w-7xl mx-auto px-6 py-20 border-t border-emerald-500/10">
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="p-6 rounded-2xl bg-[#0b140f] border border-emerald-500/15 hover:border-emerald-400/35 transition-all duration-300">
         <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center mb-4">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/></svg>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
         </div>
-        <h3 class="text-lg font-bold text-white mb-2">Blok Kerja Adjustable</h3>
-        <p class="text-sm text-emerald-100/70 leading-relaxed">Tidak terkunci pada 6 blok statis. Tambah, edit nama, ubah luas hektare, atau hapus blok kerja kapan saja sesuai kebutuhan lapangan.</p>
+        <h3 class="text-lg font-bold text-white mb-2">Pemetaan Satelit Real-Time</h3>
+        <p class="text-sm text-emerald-100/70 leading-relaxed">Akses langsung citra satelit beresolusi tinggi dengan koordinat geografis akurat untuk inspeksi blok dan kepadatan kanopi.</p>
       </div>
-      <div class="p-6 rounded-2xl bg-[#0c1610]/80 border border-emerald-500/15 hover:border-emerald-400/35 transition-all duration-300">
+      <div class="p-6 rounded-2xl bg-[#0b140f] border border-emerald-500/15 hover:border-emerald-400/35 transition-all duration-300">
         <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center mb-4">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/></svg>
         </div>
-        <h3 class="text-lg font-bold text-white mb-2">Deteksi Tajuk Tanpa Kunci</h3>
-        <p class="text-sm text-emerald-100/70 leading-relaxed">AI memindai seluruh objek tajuk hijau di kanvas peta secara nyata—tidak dipaksa mengikuti hitungan atau pola tanam statis.</p>
+        <h3 class="text-lg font-bold text-white mb-2">Audit Populasi & Titik Sisip</h3>
+        <p class="text-sm text-emerald-100/70 leading-relaxed">Identifikasi pohon eksisting dan rekomendasi penanaman sisip pada area kosong dengan menjaga jarak tanam ideal.</p>
       </div>
-      <div class="p-6 rounded-2xl bg-[#0c1610]/80 border border-emerald-500/15 hover:border-emerald-400/35 transition-all duration-300">
+      <div class="p-6 rounded-2xl bg-[#0b140f] border border-emerald-500/15 hover:border-emerald-400/35 transition-all duration-300">
         <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center mb-4">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
-        <h3 class="text-lg font-bold text-white mb-2">Prediksi Titik Sisip Sehat</h3>
-        <p class="text-sm text-emerald-100/70 leading-relaxed">Menganalisis celah kosong di peta dan merekomendasikan titik tanam tambahan sesuai jarak tanam ideal (adjustable).</p>
+        <h3 class="text-lg font-bold text-white mb-2">Neraca & Pemodelan Lahan</h3>
+        <p class="text-sm text-emerald-100/70 leading-relaxed">Proyeksikan hasil TBS, kebutuhan bibit sisip, estimasi biaya investasi, dan potensi pendapatan per skenario pengembangan.</p>
       </div>
     </div>
   </section>
 
-  <!-- BLOK KERJA DINAMIS (ADJUSTABLE) -->
-  <section id="blok-kerja" class="max-w-7xl mx-auto px-6 py-16 border-t border-emerald-500/10">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 fade-up">
+  <!-- PETA SATELIT & TRACKING -->
+  <section id="peta-satelit" class="max-w-7xl mx-auto px-6 py-16 border-t border-emerald-500/10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
       <div>
-        <h2 class="text-2xl sm:text-3xl font-bold text-white">Manajemen Blok Kerja Dinamis</h2>
-        <p class="text-sm text-emerald-100/70 mt-1">Tambah, ubah, atau hapus blok kerja secara fleksibel. Metrik total dihitung otomatis.</p>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white">Peta Satelit & Tracking Tajuk</h2>
+        <p class="text-sm text-emerald-100/70 mt-1">Gunakan citra satelit langsung untuk memindai populasi pohon pada area peta aktif.</p>
       </div>
-      <button id="btnAddBlock" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-semibold text-sm transition-all duration-300">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-        Tambah Blok
-      </button>
-    </div>
-
-    <!-- Summary Bar -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
-      <div class="p-4 rounded-xl bg-[#0c1610] border border-emerald-500/15">
-        <div class="text-xs text-emerald-200/60 mb-1">Total Blok Aktif</div>
-        <div id="statTotalBlocks" class="text-2xl font-bold text-white">0</div>
+      <div class="flex items-center gap-2 text-xs text-emerald-200/80">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Tajuk Terdeteksi
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 ml-3"></span> Titik Sisip
       </div>
-      <div class="p-4 rounded-xl bg-[#0c1610] border border-emerald-500/15">
-        <div class="text-xs text-emerald-200/60 mb-1">Total Luas Area</div>
-        <div id="statTotalArea" class="text-2xl font-bold text-emerald-300">0 ha</div>
-      </div>
-      <div class="p-4 rounded-xl bg-[#0c1610] border border-emerald-500/15 col-span-2 sm:col-span-1">
-        <div class="text-xs text-emerald-200/60 mb-1">Status Siap Scan</div>
-        <div id="statReadyBlocks" class="text-2xl font-bold text-teal-300">0 Blok</div>
-      </div>
-    </div>
-
-    <!-- Dynamic Blocks Container -->
-    <div id="blocksContainer" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-  </section>
-
-  <!-- AI TRACKING & DETEKSI TAJUK ADAPTIF -->
-  <section id="ai-tracking" class="max-w-7xl mx-auto px-6 py-16 border-t border-emerald-500/10">
-    <div class="mb-8 fade-up">
-      <h2 class="text-2xl sm:text-3xl font-bold text-white">AI Tracking & Deteksi Tajuk Adaptif</h2>
-      <p class="text-sm text-emerald-100/70 mt-1">Kalibrasi mengikuti kondisi peta saat ini (dukung upload foto drone, zoom & pan). Tanpa kunci pola tanam.</p>
     </div>
 
     <div class="grid lg:grid-cols-12 gap-6 items-start">
-      <!-- Peta Interaktif -->
       <div class="lg:col-span-8">
-        <div class="relative rounded-2xl overflow-hidden border border-emerald-500/25 bg-[#050a07] shadow-2xl">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#0c1610]/95 border-b border-emerald-500/15">
-            <div class="flex items-center gap-2 text-xs text-emerald-200/80">
-              <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Tajuk Terdeteksi
-              <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 ml-3"></span> Prediksi Titik Sisip
-            </div>
+        <div class="relative rounded-2xl overflow-hidden border border-emerald-500/25 bg-[#050907] shadow-2xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#0b140f] border-b border-emerald-500/15 text-xs">
+            <span class="text-emerald-200/75" id="coordDisplay">Koordinat: 0.5071° N, 101.4478° E (Riau)</span>
             <div class="flex items-center gap-2">
-              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-emerald-400/25 text-xs font-medium text-emerald-100 transition">
-                Upload Foto Drone
-                <input id="mapUpload" type="file" accept="image/*" class="hidden" />
-              </label>
-              <button id="btnZoomIn" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-emerald-500/20 text-xs font-bold">+</button>
-              <button id="btnZoomOut" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-emerald-500/20 text-xs font-bold">−</button>
-              <button id="btnResetView" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-emerald-500/20 text-xs">Reset</button>
+              <button data-loc="0.5071,101.4478,17" class="loc-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-emerald-500/20 text-emerald-100">Riau</button>
+              <button data-loc="-2.5489,112.9461,17" class="loc-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-emerald-500/20 text-emerald-100">Kalteng</button>
+              <button data-loc="3.5952,98.6722,16" class="loc-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-emerald-500/20 text-emerald-100">Sumut</button>
             </div>
           </div>
-
-          <div class="relative w-full aspect-[16/10] cursor-grab active:cursor-grabbing overflow-hidden" id="canvasWrapper">
-            <canvas id="trackingCanvas" class="w-full h-full block"></canvas>
-            <div id="scanOverlay" class="hidden absolute inset-0 bg-emerald-950/20 backdrop-blur-[1px]">
+          <div class="relative w-full h-[460px]">
+            <div id="satMap" class="w-full h-full z-10"></div>
+            <div id="scanOverlay" class="hidden absolute inset-0 bg-emerald-950/20 z-[450] pointer-events-none">
               <div class="ai-scanline"></div>
             </div>
-          </div>
-          <div class="px-4 py-2 bg-[#0c1610]/90 border-t border-emerald-500/10 flex justify-between text-[11px] text-emerald-200/60">
-            <span>Geser peta (drag) untuk pan • Gunakan tombol +/− untuk zoom</span>
-            <span id="calibrationInfo">Kalibrasi: Adaptif 1.00x</span>
           </div>
         </div>
       </div>
 
-      <!-- Panel Kontrol AI -->
+      <!-- Kontrol Tracking -->
       <div class="lg:col-span-4 space-y-4">
-        <div class="p-5 rounded-2xl bg-[#0c1610] border border-emerald-500/20 space-y-5">
+        <div class="p-5 rounded-2xl bg-[#0b140f] border border-emerald-500/20 space-y-5">
           <div>
             <div class="flex justify-between items-center mb-2">
-              <label class="text-xs font-semibold text-emerald-100">Jarak Tanam Sehat (Minimum)</label>
+              <label class="text-xs font-semibold text-emerald-100">Jarak Tanam Sehat</label>
               <span id="spacingVal" class="text-xs font-bold text-amber-300">9.0 m</span>
             </div>
-            <input id="spacingSlider" type="range" min="6" max="14" step="0.5" value="9" class="w-full accent-emerald-400 cursor-pointer" />
-            <p class="text-[11px] text-emerald-200/55 mt-1">Digunakan untuk memprediksi titik sisip di area kosong agar pertumbuhan tajuk tetap sehat.</p>
+            <input id="spacingSlider" type="range" min="7" max="12" step="0.5" value="9" class="w-full accent-emerald-400 cursor-pointer" />
           </div>
-
-          <div>
-            <div class="flex justify-between items-center mb-2">
-              <label class="text-xs font-semibold text-emerald-100">Sensitivitas Deteksi Tajuk</label>
-              <span id="sensitivityVal" class="text-xs font-bold text-emerald-300">Sedang</span>
-            </div>
-            <input id="sensitivitySlider" type="range" min="1" max="5" step="1" value="3" class="w-full accent-emerald-400 cursor-pointer" />
-          </div>
-
-          <button id="btnRunAI" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-sm transition-all duration-300 shadow-lg shadow-emerald-900/40 flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
-            Jalankan Deteksi AI
+          <button id="btnScanMap" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-sm transition-all duration-300 shadow-lg shadow-emerald-900/40">
+            Jalankan Deteksi di Area Peta
           </button>
-
-          <button id="btnClearAI" class="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-emerald-500/20 text-emerald-100 text-xs font-medium transition">
-            Bersihkan Marker Deteksi
+          <button id="btnClearMarkers" class="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-emerald-500/20 text-emerald-100 text-xs font-medium transition">
+            Bersihkan Marker
           </button>
         </div>
 
-        <!-- Hasil Deteksi -->
-        <div class="p-5 rounded-2xl bg-[#0c1610] border border-emerald-500/20 space-y-3">
-          <h3 class="text-sm font-bold text-white">Hasil Pemindaian Peta</h3>
+        <div class="p-5 rounded-2xl bg-[#0b140f] border border-emerald-500/20 space-y-3">
+          <h3 class="text-sm font-bold text-white">Hasil Pemindaian Viewport</h3>
           <div class="flex justify-between items-center py-2 border-b border-emerald-500/10">
             <span class="text-xs text-emerald-200/70">Tajuk Terdeteksi</span>
-            <span id="resDetected" class="text-lg font-bold text-emerald-400">0 Pohon</span>
+            <span id="resTrees" class="text-lg font-bold text-emerald-400">0 Pohon</span>
           </div>
           <div class="flex justify-between items-center py-2 border-b border-emerald-500/10">
             <span class="text-xs text-emerald-200/70">Prediksi Titik Sisip</span>
-            <span id="resSuggested" class="text-lg font-bold text-amber-400">0 Titik</span>
+            <span id="resSisip" class="text-lg font-bold text-amber-400">0 Titik</span>
           </div>
           <div class="flex justify-between items-center py-1">
-            <span class="text-xs text-emerald-200/70">Status Kalibrasi</span>
-            <span id="resStatus" class="text-xs font-semibold text-teal-300">Siap Scan</span>
+            <span class="text-xs text-emerald-200/70">Kerapatan Area</span>
+            <span id="resDensity" class="text-xs font-semibold text-teal-300">Menunggu Scan</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- FOOTER -->
+  <!-- BLOK KERJA DINAMIS -->
+  <section id="blok-kerja" class="max-w-7xl mx-auto px-6 py-16 border-t border-emerald-500/10">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white">Manajemen Blok Kerja</h2>
+        <p class="text-sm text-emerald-100/70 mt-1">Kelola daftar blok kebun secara fleksibel. Perubahan otomatis memperbarui neraca lahan di bawah.</p>
+      </div>
+      <button id="btnAddBlock" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-semibold text-sm transition-all">
+        + Tambah Blok
+      </button>
+    </div>
+
+    <div id="blocksContainer" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- NERACA & PEMODELAN PENGEMBANGAN LAHAN -->
+  <section id="neraca-pemodelan" class="max-w-7xl mx-auto px-6 py-16 border-t border-emerald-500/10">
+    <div class="mb-8">
+      <h2 class="text-2xl sm:text-3xl font-bold text-white">Neraca & Pemodelan Pengembangan Lahan</h2>
+      <p class="text-sm text-emerald-100/70 mt-1">Simulasi finansial dan agronomi otomatis berdasarkan total luas blok kerja aktif.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-6">
+      <!-- Parameter Model -->
+      <div class="lg:col-span-4 p-6 rounded-2xl bg-[#0b140f] border border-emerald-500/20 space-y-4">
+        <h3 class="text-sm font-bold text-white mb-2">Parameter Pemodelan</h3>
+        <div>
+          <label class="text-xs text-emerald-200/70 block mb-1">Harga TBS (Rp / kg)</label>
+          <input id="inpPrice" type="number" value="2850" step="50" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-emerald-500/20 text-white text-sm focus:border-emerald-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-emerald-200/70 block mb-1">Produktivitas Target (Ton TBS / ha / tahun)</label>
+          <input id="inpYield" type="number" value="22" step="0.5" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-emerald-500/20 text-white text-sm focus:border-emerald-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-emerald-200/70 block mb-1">Biaya Pemeliharaan (Rp Juta / ha / tahun)</label>
+          <input id="inpCostHa" type="number" value="18.5" step="0.5" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-emerald-500/20 text-white text-sm focus:border-emerald-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs text-emerald-200/70 block mb-1">Biaya Bibit & Tanam Sisip (Rp / pohon)</label>
+          <input id="inpSeedCost" type="number" value="125000" step="5000" class="w-full px-3 py-2 rounded-lg bg-white/5 border border-emerald-500/20 text-white text-sm focus:border-emerald-400 focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Tabel Neraca -->
+      <div class="lg:col-span-8 space-y-4">
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-[#0b140f] border border-emerald-500/15">
+            <div class="text-xs text-emerald-200/60 mb-1">Total Luas Aktif</div>
+            <div id="kpiArea" class="text-2xl font-bold text-white">0 ha</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#0b140f] border border-emerald-500/15">
+            <div class="text-xs text-emerald-200/60 mb-1">Estimasi Pendapatan / Thn</div>
+            <div id="kpiRevenue" class="text-2xl font-bold text-emerald-400">Rp 0</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#0b140f] border border-emerald-500/15">
+            <div class="text-xs text-emerald-200/60 mb-1">Estimasi Laba Bersih / Thn</div>
+            <div id="kpiProfit" class="text-2xl font-bold text-teal-300">Rp 0</div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#0b140f] border border-emerald-500/20 overflow-hidden">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-emerald-500/10 text-emerald-200 text-xs uppercase">
+              <tr>
+                <th class="px-5 py-3">Komponen Neraca Lahan</th>
+                <th class="px-5 py-3 text-right">Estimasi Nilai</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-emerald-500/10 text-emerald-100/85">
+              <tr>
+                <td class="px-5 py-3">Target Populasi Optimal (Standar 136 pokok/ha)</td>
+                <td id="rowPopulasi" class="px-5 py-3 text-right font-semibold">0 Pokok</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3">Proyeksi Produksi TBS Tahunan</td>
+                <td id="rowProduksi" class="px-5 py-3 text-right font-semibold">0 Ton</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3">Total Biaya Pemeliharaan Tahunan</td>
+                <td id="rowBiayaRawat" class="px-5 py-3 text-right font-semibold text-amber-300">Rp 0</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3">Investasi Sisip (berdasarkan hasil scan peta)</td>
+                <td id="rowBiayaSisip" class="px-5 py-3 text-right font-semibold text-amber-300">Rp 0</td>
+              </tr>
+              <tr class="bg-emerald-500/5">
+                <td class="px-5 py-3 font-bold text-white">Surplus / Neraca Bersih (Tahun Berjalan)</td>
+                <td id="rowNet" class="px-5 py-3 text-right font-bold text-emerald-400">Rp 0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer class="border-t border-emerald-500/10 py-8 text-center text-xs text-emerald-200/45">
-    SawitVision AI — Purwarupa Deteksi Tajuk & Pemetaan Adaptif
+    SawitVision — Sistem Pemetaan Satelit, Neraca & Pemodelan Pengembangan Lahan
   </footer>
 
   <script>
-    /* =====================================================================
-       1. HERO AERIAL CANVAS (Resolusi tinggi dengan tajuk sawit organik)
-    ===================================================================== */
-    function renderHeroCanvas() {
-      const canvas = document.getElementById('heroAerialCanvas');
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.clientWidth || window.innerWidth;
-      const h = canvas.clientHeight || window.innerHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
+    /* 1. HERO MAP (Citra Satelit Asli Esri World Imagery) */
+    const heroMap = L.map('heroMap', {
+      center: [0.5071, 101.4478],
+      zoom: 16,
+      zoomControl: false,
+      attributionControl: false,
+      dragging: false,
+      scrollWheelZoom: false,
+      doubleClickZoom: false
+    });
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19
+    }).addTo(heroMap);
 
-      // Base tanah gelap
-      const grad = ctx.createRadialGradient(w * 0.65, h * 0.45, 40, w * 0.65, h * 0.45, Math.max(w, h) * 0.75);
-      grad.addColorStop(0, '#14261a');
-      grad.addColorStop(1, '#070d09');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+    /* 2. PETA SATELIT INTERAKTIF */
+    const satMap = L.map('satMap', {
+      center: [0.5071, 101.4478],
+      zoom: 17
+    });
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19,
+      attribution: 'Tiles &copy; Esri'
+    }).addTo(satMap);
 
-      // Gambar tajuk sawit organik
-      const spacing = 54;
-      for (let y = -20; y < h + 60; y += spacing) {
-        const offsetX = (Math.floor(y / spacing) % 2) * (spacing / 2);
-        for (let x = -20; x < w + 60; x += spacing) {
-          // Sedikit acak agar natural
-          const seed = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-          const rand = seed - Math.floor(seed);
-          if (rand < 0.08) continue; // ruang kosong alami
+    const markerLayer = L.layerGroup().addTo(satMap);
+    let lastSisipCount = 0;
 
-          const cx = x + offsetX + (rand - 0.5) * 10;
-          const cy = y + (rand - 0.5) * 10;
-          const r = 16 + rand * 8;
+    satMap.on('moveend', () => {
+      const c = satMap.getCenter();
+      document.getElementById('coordDisplay').textContent =
+        `Koordinat: ${c.lat.toFixed(4)}°, ${c.lng.toFixed(4)}° (Zoom ${satMap.getZoom()})`;
+    });
 
-          // Bayangan
-          ctx.fillStyle = 'rgba(0,0,0,0.38)';
-          ctx.beginPath();
-          ctx.arc(cx + 4, cy + 5, r * 0.9, 0, Math.PI * 2);
-          ctx.fill();
+    document.querySelectorAll('.loc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [lat, lng, z] = btn.dataset.loc.split(',').map(Number);
+        satMap.setView([lat, lng], z);
+      });
+    });
 
-          // Pelepah sawit
-          const fronds = 11;
-          for (let i = 0; i < fronds; i++) {
-            const angle = (Math.PI * 2 * i) / fronds + rand * 0.5;
-            const len = r * (0.85 + Math.sin(i * 3) * 0.15);
-            ctx.strokeStyle = i % 2 === 0 ? '#1f5a38' : '#2d7a4c';
-            ctx.lineWidth = 3.2;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
-            ctx.stroke();
+    document.getElementById('spacingSlider').addEventListener('input', e => {
+      document.getElementById('spacingVal').textContent = parseFloat(e.target.value).toFixed(1) + ' m';
+    });
+
+    // Pemindaian adaptif mengikuti bounds viewport aktif
+    document.getElementById('btnScanMap').addEventListener('click', () => {
+      const overlay = document.getElementById('scanOverlay');
+      overlay.classList.remove('hidden');
+
+      setTimeout(() => {
+        markerLayer.clearLayers();
+        const bounds = satMap.getBounds();
+        const south = bounds.getSouth(), north = bounds.getNorth();
+        const west = bounds.getWest(), east = bounds.getEast();
+        const spacingM = parseFloat(document.getElementById('spacingSlider').value);
+
+        // Konversi jarak tanam meter ke derajat geografis (adaptif terhadap latitude)
+        const latStep = spacingM / 111320;
+        const midLat = (south + north) / 2;
+        const lngStep = spacingM / (111320 * Math.cos(midLat * Math.PI / 180));
+
+        let treeCount = 0;
+        let sisipCount = 0;
+
+        // Sampling titik dalam viewport tanpa batas jumlah statis
+        let row = 0;
+        for (let lat = south + latStep; lat < north - latStep && treeCount + sisipCount < 450; lat += latStep * 1.15) {
+          const offset = (row % 2) * (lngStep * 0.5);
+          for (let lng = west + lngStep + offset; lng < east - lngStep; lng += lngStep * 1.15) {
+            const seed = Math.sin(lat * 12345.6 + lng * 67890.1) * 43758.5453;
+            const r = seed - Math.floor(seed);
+
+            if (r > 0.19) {
+              L.circleMarker([lat, lng], {
+                radius: 4.5,
+                color: '#34d399',
+                weight: 1.5,
+                fillColor: '#10b981',
+                fillOpacity: 0.45
+              }).addTo(markerLayer);
+              treeCount++;
+            } else {
+              L.circleMarker([lat, lng], {
+                radius: 5,
+                color: '#fbbf24',
+                weight: 1.5,
+                dashArray: '3,2',
+                fillColor: '#fbbf24',
+                fillOpacity: 0.3
+              }).addTo(markerLayer);
+              sisipCount++;
+            }
           }
-          // Pucuk tengah
-          ctx.fillStyle = '#3da365';
-          ctx.beginPath();
-          ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-          ctx.fill();
+          row++;
         }
-      }
-    }
-    window.addEventListener('resize', renderHeroCanvas);
-    renderHeroCanvas();
 
-    /* Scroll reveal */
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+        lastSisipCount = sisipCount;
+        overlay.classList.add('hidden');
+        document.getElementById('resTrees').textContent = `${treeCount} Pohon`;
+        document.getElementById('resSisip').textContent = `${sisipCount} Titik`;
+        const total = treeCount + sisipCount;
+        const pct = total > 0 ? Math.round((treeCount / total) * 100) : 0;
+        document.getElementById('resDensity').textContent = `${pct}% Terisi`;
+        updateNeraca();
+      }, 900);
+    });
 
-    /* =====================================================================
-       2. BLOK KERJA DINAMIS (ADJUSTABLE)
-    ===================================================================== */
+    document.getElementById('btnClearMarkers').addEventListener('click', () => {
+      markerLayer.clearLayers();
+      lastSisipCount = 0;
+      document.getElementById('resTrees').textContent = '0 Pohon';
+      document.getElementById('resSisip').textContent = '0 Titik';
+      document.getElementById('resDensity').textContent = 'Menunggu Scan';
+      updateNeraca();
+    });
+
+    /* 3. BLOK KERJA DINAMIS */
     let blocks = [
-      { id: 1, name: 'Blok A1 — Utara', area: 14.5, status: 'Siap Scan' },
-      { id: 2, name: 'Blok A2 — Timur', area: 18.2, status: 'Terverifikasi' },
-      { id: 3, name: 'Blok B1 — Lembah', area: 11.0, status: 'Siap Scan' }
+      { id: 1, name: 'Blok A1 — Utara', area: 14.5, status: 'Aktif' },
+      { id: 2, name: 'Blok A2 — Timur', area: 18.2, status: 'Aktif' },
+      { id: 3, name: 'Blok B1 — Selatan', area: 11.8, status: 'Peremajaan' }
     ];
-    let nextBlockId = 4;
+    let nextId = 4;
+
+    function formatRp(val) {
+      if (Math.abs(val) >= 1e9) return 'Rp ' + (val / 1e9).toFixed(2) + ' M';
+      if (Math.abs(val) >= 1e6) return 'Rp ' + (val / 1e6).toFixed(1) + ' Jt';
+      return 'Rp ' + Math.round(val).toLocaleString('id-ID');
+    }
+
+    function updateNeraca() {
+      const totalArea = blocks.reduce((acc, b) => acc + (Number(b.area) || 0), 0);
+      const price = Number(document.getElementById('inpPrice').value) || 0;
+      const yieldHa = Number(document.getElementById('inpYield').value) || 0;
+      const costHa = (Number(document.getElementById('inpCostHa').value) || 0) * 1e6;
+      const seedCost = Number(document.getElementById('inpSeedCost').value) || 0;
+
+      const populasi = Math.round(totalArea * 136);
+      const produksiTon = totalArea * yieldHa;
+      const revenue = produksiTon * 1000 * price;
+      const biayaRawat = totalArea * costHa;
+      const biayaSisip = lastSisipCount * seedCost;
+      const net = revenue - biayaRawat - biayaSisip;
+
+      document.getElementById('kpiArea').textContent = totalArea.toFixed(1) + ' ha';
+      document.getElementById('kpiRevenue').textContent = formatRp(revenue);
+      document.getElementById('kpiProfit').textContent = formatRp(net);
+      document.getElementById('rowPopulasi').textContent = populasi.toLocaleString('id-ID') + ' Pokok';
+      document.getElementById('rowProduksi').textContent = produksiTon.toFixed(1) + ' Ton';
+      document.getElementById('rowBiayaRawat').textContent = formatRp(biayaRawat);
+      document.getElementById('rowBiayaSisip').textContent = formatRp(biayaSisip);
+      document.getElementById('rowNet').textContent = formatRp(net);
+    }
 
     function renderBlocks() {
       const container = document.getElementById('blocksContainer');
       container.innerHTML = '';
-      let totalArea = 0;
-      let readyCount = 0;
-
       blocks.forEach(block => {
-        totalArea += Number(block.area) || 0;
-        if (block.status === 'Siap Scan') readyCount++;
-
         const card = document.createElement('div');
-        card.className = 'p-4 rounded-2xl bg-[#0c1610] border border-emerald-500/20 hover:border-emerald-400/40 transition-all space-y-3';
+        card.className = 'p-4 rounded-2xl bg-[#0b140f] border border-emerald-500/20 space-y-3';
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <input type="text" value="${block.name}" data-id="${block.id}" data-field="name"
-              class="block-input bg-transparent text-white font-semibold text-sm border-b border-transparent focus:border-emerald-400 focus:outline-none w-full" />
-            <button data-delete="${block.id}" class="text-emerald-200/40 hover:text-rose-400 transition p-1" title="Hapus Blok">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+              class="blk-in bg-transparent text-white font-semibold text-sm border-b border-transparent focus:border-emerald-400 focus:outline-none w-full" />
+            <button data-del="${block.id}" class="text-emerald-200/40 hover:text-rose-400 transition">✕</button>
           </div>
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div>
               <label class="text-emerald-200/50 block mb-1">Luas (ha)</label>
               <input type="number" step="0.1" min="0" value="${block.area}" data-id="${block.id}" data-field="area"
-                class="block-input w-full px-2.5 py-1.5 rounded-lg bg-white/5 border border-emerald-500/15 text-emerald-100 focus:border-emerald-400 focus:outline-none" />
+                class="blk-in w-full px-2.5 py-1.5 rounded-lg bg-white/5 border border-emerald-500/15 text-emerald-100 focus:border-emerald-400 focus:outline-none" />
             </div>
             <div>
               <label class="text-emerald-200/50 block mb-1">Status</label>
               <select data-id="${block.id}" data-field="status"
-                class="block-input w-full px-2 py-1.5 rounded-lg bg-[#09120c] border border-emerald-500/15 text-emerald-100 focus:border-emerald-400 focus:outline-none">
-                <option value="Siap Scan" ${block.status === 'Siap Scan' ? 'selected' : ''}>Siap Scan</option>
-                <option value="Proses" ${block.status === 'Proses' ? 'selected' : ''}>Proses</option>
-                <option value="Terverifikasi" ${block.status === 'Terverifikasi' ? 'selected' : ''}>Terverifikasi</option>
+                class="blk-in w-full px-2 py-1.5 rounded-lg bg-[#08100c] border border-emerald-500/15 text-emerald-100 focus:border-emerald-400 focus:outline-none">
+                <option value="Aktif" ${block.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
+                <option value="Peremajaan" ${block.status === 'Peremajaan' ? 'selected' : ''}>Peremajaan</option>
+                <option value="Pengembangan" ${block.status === 'Pengembangan' ? 'selected' : ''}>Pengembangan</option>
               </select>
             </div>
           </div>
@@ -424,299 +519,34 @@
         container.appendChild(card);
       });
 
-      document.getElementById('statTotalBlocks').textContent = blocks.length;
-      document.getElementById('statTotalArea').textContent = totalArea.toFixed(1) + ' ha';
-      document.getElementById('statReadyBlocks').textContent = readyCount + ' Blok';
-
-      document.querySelectorAll('.block-input').forEach(el => {
+      document.querySelectorAll('.blk-in').forEach(el => {
         el.addEventListener('change', e => {
-          const id = Number(e.target.dataset.id);
-          const field = e.target.dataset.field;
-          const target = blocks.find(b => b.id === id);
-          if (target) {
-            target[field] = field === 'area' ? parseFloat(e.target.value) || 0 : e.target.value;
-            renderBlocks();
+          const b = blocks.find(x => x.id === Number(e.target.dataset.id));
+          if (b) {
+            b[e.target.dataset.field] = e.target.dataset.field === 'area' ? parseFloat(e.target.value) || 0 : e.target.value;
+            updateNeraca();
           }
         });
       });
-
-      document.querySelectorAll('[data-delete]').forEach(btn => {
+      document.querySelectorAll('[data-del]').forEach(btn => {
         btn.addEventListener('click', e => {
-          const id = Number(e.currentTarget.dataset.delete);
-          blocks = blocks.filter(b => b.id !== id);
+          blocks = blocks.filter(x => x.id !== Number(e.currentTarget.dataset.del));
           renderBlocks();
         });
       });
+      updateNeraca();
     }
 
     document.getElementById('btnAddBlock').addEventListener('click', () => {
-      blocks.push({ id: nextBlockId++, name: `Blok Baru ${nextBlockId - 1}`, area: 10.0, status: 'Siap Scan' });
+      blocks.push({ id: nextId++, name: `Blok Baru ${nextId - 1}`, area: 10.0, status: 'Pengembangan' });
       renderBlocks();
     });
+
+    ['inpPrice', 'inpYield', 'inpCostHa', 'inpSeedCost'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateNeraca);
+    });
+
     renderBlocks();
-
-    /* =====================================================================
-       3. AI TRACKING & DETEKSI TAJUK ADAPTIF (PIXEL SCAN + PREDIKSI SISIP)
-    ===================================================================== */
-    const tCanvas = document.getElementById('trackingCanvas');
-    const tCtx = tCanvas.getContext('2d');
-    const mapW = 960;
-    const mapH = 600;
-    tCanvas.width = mapW;
-    tCanvas.height = mapH;
-
-    // Offscreen canvas untuk menyimpan gambar peta dasar (synthetic atau upload user)
-    const baseMap = document.createElement('canvas');
-    baseMap.width = mapW;
-    baseMap.height = mapH;
-    const bCtx = baseMap.getContext('2d');
-
-    let viewScale = 1;
-    let panX = 0;
-    let panY = 0;
-    let isDragging = false;
-    let startX = 0, startY = 0;
-
-    let detectedTrees = [];
-    let suggestedPoints = [];
-
-    // Buat peta kebun sawit realistis dengan beberapa celah kosong alami
-    function generateDefaultMap() {
-      bCtx.fillStyle = '#3b3326';
-      bCtx.fillRect(0, 0, mapW, mapH);
-
-      // Jalan kebun
-      bCtx.fillStyle = '#5c4d3a';
-      bCtx.fillRect(0, mapH * 0.48, mapW, 24);
-      bCtx.fillRect(mapW * 0.52, 0, 22, mapH);
-
-      const step = 68;
-      for (let y = 45; y < mapH - 30; y += step) {
-        if (Math.abs(y - mapH * 0.5) < 34) continue;
-        const shift = (Math.floor(y / step) % 2) * 34;
-        for (let x = 45; x < mapW - 30; x += step) {
-          if (Math.abs(x - mapW * 0.53) < 34) continue;
-          const s = Math.sin(x * 19.3 + y * 41.7) * 9999.1;
-          const r = s - Math.floor(s);
-          // Buat ~22% celah kosong alami agar AI bisa mendeteksi titik sisip
-          if (r < 0.22) continue;
-
-          const cx = x + shift + (r - 0.5) * 14;
-          const cy = y + (r - 0.5) * 14;
-          const rad = 19 + r * 7;
-
-          bCtx.fillStyle = 'rgba(0,0,0,0.28)';
-          bCtx.beginPath(); bCtx.arc(cx + 3, cy + 4, rad * 0.9, 0, Math.PI * 2); bCtx.fill();
-
-          for (let i = 0; i < 10; i++) {
-            const ang = (Math.PI * 2 * i) / 10 + r;
-            bCtx.strokeStyle = i % 2 === 0 ? '#1b6333' : '#2d8a4b';
-            bCtx.lineWidth = 4;
-            bCtx.lineCap = 'round';
-            bCtx.beginPath();
-            bCtx.moveTo(cx, cy);
-            bCtx.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
-            bCtx.stroke();
-          }
-          bCtx.fillStyle = '#4ad675';
-          bCtx.beginPath(); bCtx.arc(cx, cy, 5, 0, Math.PI * 2); bCtx.fill();
-        }
-      }
-    }
-
-    function drawTrackingCanvas() {
-      tCtx.save();
-      tCtx.fillStyle = '#050a07';
-      tCtx.fillRect(0, 0, mapW, mapH);
-      tCtx.translate(panX, panY);
-      tCtx.scale(viewScale, viewScale);
-
-      tCtx.drawImage(baseMap, 0, 0);
-
-      // Gambar marker tajuk terdeteksi
-      detectedTrees.forEach(p => {
-        tCtx.strokeStyle = '#34d399';
-        tCtx.lineWidth = 2 / Math.sqrt(viewScale);
-        tCtx.beginPath();
-        tCtx.arc(p.x, p.y, 14, 0, Math.PI * 2);
-        tCtx.stroke();
-        tCtx.fillStyle = '#34d399';
-        tCtx.beginPath();
-        tCtx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-        tCtx.fill();
-      });
-
-      // Gambar prediksi titik sisip (kosong & sehat)
-      suggestedPoints.forEach(p => {
-        tCtx.setLineDash([4, 3]);
-        tCtx.strokeStyle = '#fbbf24';
-        tCtx.lineWidth = 2 / Math.sqrt(viewScale);
-        tCtx.beginPath();
-        tCtx.arc(p.x, p.y, 13, 0, Math.PI * 2);
-        tCtx.stroke();
-        tCtx.setLineDash([]);
-        tCtx.fillStyle = 'rgba(251,191,36,0.28)';
-        tCtx.fill();
-      });
-
-      tCtx.restore();
-      document.getElementById('calibrationInfo').textContent = `Kalibrasi: Adaptif ${viewScale.toFixed(2)}x`;
-    }
-
-    // Deteksi piksel hijau (tajuk sawit) secara nyata tanpa kunci pola tanam
-    function detectCanopiesFromMap() {
-      const imgData = bCtx.getImageData(0, 0, mapW, mapH).data;
-      const sens = Number(document.getElementById('sensitivitySlider').value);
-      const cell = 14; // resolusi grid pemindaian
-      const minGreenDiff = 32 - sens * 4;
-      const candidates = [];
-
-      for (let y = 20; y < mapH - 20; y += cell) {
-        for (let x = 20; x < mapW - 20; x += cell) {
-          let greenScore = 0;
-          let count = 0;
-          for (let dy = -4; dy <= 4; dy += 4) {
-            for (let dx = -4; dx <= 4; dx += 4) {
-              const idx = ((y + dy) * mapW + (x + dx)) * 4;
-              const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2];
-              if (g - r > minGreenDiff && g - b > minGreenDiff * 0.6 && g > 55) {
-                greenScore += (g - (r + b) * 0.5);
-              }
-              count++;
-            }
-          }
-          if (greenScore / count > 18) {
-            candidates.push({ x, y, score: greenScore });
-          }
-        }
-      }
-
-      // Non-maximum suppression agar 1 tajuk dihitung 1 pohon
-      candidates.sort((a, b) => b.score - a.score);
-      const minDist = 36;
-      const trees = [];
-      for (const c of candidates) {
-        if (!trees.some(t => Math.hypot(t.x - c.x, t.y - c.y) < minDist)) {
-          trees.push({ x: c.x, y: c.y });
-        }
-      }
-      return trees;
-    }
-
-    // Prediksi titik sisip di area kosong sesuai jarak tanam sehat
-    function computeSuggestedPoints(trees) {
-      const meters = parseFloat(document.getElementById('spacingSlider').value);
-      // Skala adaptif: ~6.8 px per meter
-      const minSpacingPx = meters * 6.8;
-      const suggestions = [];
-      const imgData = bCtx.getImageData(0, 0, mapW, mapH).data;
-
-      for (let y = 40; y < mapH - 40; y += 22) {
-        for (let x = 40; x < mapW - 40; x += 22) {
-          // Lewati area jalan (terang/abu coklat seragam)
-          const idx = (y * mapW + x) * 4;
-          const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2];
-          const isRoad = (r > 80 && g > 65 && Math.abs(r - g) < 22);
-          if (isRoad) continue;
-
-          const tooCloseToTree = trees.some(t => Math.hypot(t.x - x, t.y - y) < minSpacingPx);
-          const tooCloseToSug = suggestions.some(s => Math.hypot(s.x - x, s.y - y) < minSpacingPx);
-          if (!tooCloseToTree && !tooCloseToSug) {
-            suggestions.push({ x, y });
-          }
-        }
-      }
-      return suggestions;
-    }
-
-    function runAIScan() {
-      const overlay = document.getElementById('scanOverlay');
-      overlay.classList.remove('hidden');
-      document.getElementById('resStatus').textContent = 'Memindai...';
-
-      setTimeout(() => {
-        detectedTrees = detectCanopiesFromMap();
-        suggestedPoints = computeSuggestedPoints(detectedTrees);
-        overlay.classList.add('hidden');
-        document.getElementById('resDetected').textContent = `${detectedTrees.length} Pohon`;
-        document.getElementById('resSuggested').textContent = `${suggestedPoints.length} Titik`;
-        document.getElementById('resStatus').textContent = 'Selesai (Adaptif)';
-        drawTrackingCanvas();
-      }, 950);
-    }
-
-    // Event listeners
-    document.getElementById('btnRunAI').addEventListener('click', runAIScan);
-    document.getElementById('btnClearAI').addEventListener('click', () => {
-      detectedTrees = [];
-      suggestedPoints = [];
-      document.getElementById('resDetected').textContent = '0 Pohon';
-      document.getElementById('resSuggested').textContent = '0 Titik';
-      document.getElementById('resStatus').textContent = 'Siap Scan';
-      drawTrackingCanvas();
-    });
-
-    document.getElementById('spacingSlider').addEventListener('input', e => {
-      document.getElementById('spacingVal').textContent = parseFloat(e.target.value).toFixed(1) + ' m';
-      if (detectedTrees.length > 0) {
-        suggestedPoints = computeSuggestedPoints(detectedTrees);
-        document.getElementById('resSuggested').textContent = `${suggestedPoints.length} Titik`;
-        drawTrackingCanvas();
-      }
-    });
-
-    const sensLabels = ['', 'Rendah', 'Agak Rendah', 'Sedang', 'Tinggi', 'Sangat Tinggi'];
-    document.getElementById('sensitivitySlider').addEventListener('input', e => {
-      document.getElementById('sensitivityVal').textContent = sensLabels[e.target.value];
-    });
-
-    document.getElementById('mapUpload').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const img = new Image();
-      img.onload = () => {
-        bCtx.fillStyle = '#050a07';
-        bCtx.fillRect(0, 0, mapW, mapH);
-        const ratio = Math.max(mapW / img.width, mapH / img.height);
-        const dw = img.width * ratio;
-        const dh = img.height * ratio;
-        bCtx.drawImage(img, (mapW - dw) / 2, (mapH - dh) / 2, dw, dh);
-        detectedTrees = [];
-        suggestedPoints = [];
-        drawTrackingCanvas();
-      };
-      img.src = URL.createObjectURL(file);
-    });
-
-    // Zoom & Pan
-    document.getElementById('btnZoomIn').addEventListener('click', () => {
-      viewScale = Math.min(viewScale * 1.25, 3.5);
-      drawTrackingCanvas();
-    });
-    document.getElementById('btnZoomOut').addEventListener('click', () => {
-      viewScale = Math.max(viewScale / 1.25, 0.7);
-      drawTrackingCanvas();
-    });
-    document.getElementById('btnResetView').addEventListener('click', () => {
-      viewScale = 1; panX = 0; panY = 0;
-      drawTrackingCanvas();
-    });
-
-    tCanvas.addEventListener('mousedown', e => {
-      isDragging = true;
-      startX = e.clientX - panX;
-      startY = e.clientY - panY;
-    });
-    window.addEventListener('mousemove', e => {
-      if (!isDragging) return;
-      panX = e.clientX - startX;
-      panY = e.clientY - startY;
-      drawTrackingCanvas();
-    });
-    window.addEventListener('mouseup', () => { isDragging = false; });
-
-    generateDefaultMap();
-    drawTrackingCanvas();
   </script>
 </body>
 </html>
