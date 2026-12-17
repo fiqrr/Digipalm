@@ -1,545 +1,563 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DigiPalm — Pemetaan Satelit, AI Tajuk Sawit &amp; Keuangan PSAK 69</title>
+  <title>DigiPalm — Solusi Digital Pengelolaan Perkebunan Sawit</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6.5.0/turf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
-          },
-          colors: {
-            palm: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              500: '#16a34a',
-              600: '#15803d',
-              700: '#166534',
-              800: '#14532d',
-              900: '#052e16',
-            }
-          }
-        }
-      }
-    }
-  </script>
-
   <style>
-    :root { --ease-spring: cubic-bezier(0.22, 1, 0.36, 1); }
-    body { background: #f8fafc; color: #0f172a; overflow-x: hidden; }
-    .hero-bg {
-      background: radial-gradient(900px 420px at 85% 20%, rgba(22, 163, 74, 0.38), transparent 65%),
-                  radial-gradient(700px 380px at 15% 80%, rgba(14, 116, 144, 0.28), transparent 60%),
-                  linear-gradient(135deg, #041f14 0%, #062b1f 42%, #0c1f35 100%);
+    :root {
+      --bg-primary: #092719;
+      --bg-secondary: #123D2B;
+      --accent: #A5E887;
+      --text-main: #F5F7F2;
+      --text-muted: #B5C5BA;
+      --border-soft: rgba(181, 197, 186, 0.22);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .glass-nav {
-      background: rgba(6, 30, 22, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
     }
-    .float-card {
-      transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-spring);
+
+    .font-serif-title { font-family: 'Playfair Display', serif; }
+
+    /* Navbar */
+    .dp-nav {
+      background: rgba(9, 39, 25, 0.72);
+      border-bottom: 1px solid var(--border-soft);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
-    .float-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -12px rgba(0,0,0,0.35); }
-    .ripple-btn { position: relative; overflow: hidden; }
-    .ripple-btn:active { transform: scale(0.97); transition: transform 0.12s ease; }
+
+    /* Golden Hour Dramatic Lighting (Static, Developer-Only Asset) */
+    .golden-frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid rgba(165, 232, 135, 0.28);
+      background: #0d2f1e;
+    }
+    .golden-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.08) saturate(1.18) brightness(0.95) sepia(0.14);
+      user-select: none;
+      pointer-events: none;
+    }
+    .golden-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse at 78% 18%, rgba(255, 196, 92, 0.42) 0%, rgba(245, 158, 11, 0.14) 38%, transparent 70%),
+        linear-gradient(125deg, rgba(9, 39, 25, 0.55) 0%, rgba(18, 61, 43, 0.15) 45%, rgba(234, 156, 62, 0.26) 100%);
+      pointer-events: none;
+    }
+    .golden-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: linear-gradient(to top, rgba(9, 39, 25, 0.72) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
+    /* Smooth Transition Between Landing & Dashboard */
+    .view-panel {
+      transition: opacity 0.45s var(--ease-smooth), transform 0.45s var(--ease-smooth);
+    }
+    .view-hidden {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .view-active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Dashboard Banner Reusing the Golden Hour Visual */
+    .dash-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      min-height: 150px;
+    }
+    .dash-banner img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.06) saturate(1.12) brightness(0.62) sepia(0.16);
+      pointer-events: none;
+      user-select: none;
+    }
+    .dash-banner-overlay {
+      position: relative;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse at 85% 20%, rgba(255, 196, 92, 0.28) 0%, transparent 60%),
+        linear-gradient(90deg, rgba(9, 39, 25, 0.90) 0%, rgba(9, 39, 25, 0.62) 60%, rgba(9, 39, 25, 0.38) 100%);
+    }
+
+    .card-dark {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+    }
+
+    #map {
+      width: 100%;
+      height: 460px;
+      border-radius: 12px;
+      z-index: 10;
+    }
+    @media (max-width: 768px) { #map { height: 340px; } }
     .tabular { font-variant-numeric: tabular-nums; }
-    #map { width: 100%; height: 520px; z-index: 10; }
-    @media (max-width: 768px) { #map { height: 380px; } }
-    .reduced-motion * { transition: none !important; animation: none !important; }
-    .fade-in { animation: fadeInUp 0.35s var(--ease-spring) both; }
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
   </style>
 </head>
-<body class="font-sans antialiased">
+<body>
 
   <!-- =========================================================
-       TOP STICKY NAVBAR (UTUH, BEBAS TERPOTONG)
+       NAVBAR (TRANSPARAN + GARIS PEMISAH TIPIS)
   ========================================================= -->
-  <header class="glass-nav sticky top-0 z-50 border-b border-white/10 text-white">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
-      <div class="flex items-center gap-2 shrink-0 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6" />
+  <header class="dp-nav sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#beranda" onclick="showView('landing')" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: rgba(165, 232, 135, 0.14); border: 1px solid rgba(165, 232, 135, 0.35);">
+          <svg class="w-4 h-4" style="color: var(--accent);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21V9m0 0c0-3.5 2.5-6 6-6-1 3.5-3.5 6-6 6zm0 0c0-3.5-2.5-6-6-6 1 3.5 3.5 6 6 6z" />
           </svg>
-        </div>
-        <div class="leading-tight">
-          <div class="font-display font-extrabold text-base tracking-tight flex items-center gap-1.5">
-            <span>DigiPalm</span>
-            <span class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/30 whitespace-nowrap">AI + Earth</span>
-          </div>
-          <p class="hidden md:block text-[10px] text-emerald-200/80 whitespace-nowrap">Pemetaan Satelit &amp; Keuangan Sawit</p>
-        </div>
-      </div>
+        </span>
+        <span class="font-serif-title font-bold text-lg tracking-wide text-[#F5F7F2]">DigiPalm</span>
+      </a>
 
-      <nav class="hidden lg:flex items-center gap-1 text-xs xl:text-sm font-semibold min-w-0">
-        <button id="nav-1" onclick="switchTab(1)" class="nav-tab px-2.5 py-1.5 rounded-lg bg-white/15 text-amber-300 transition whitespace-nowrap">1. Peta &amp; AI</button>
-        <button id="nav-2" onclick="switchTab(2)" class="nav-tab px-2.5 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition whitespace-nowrap">2. Ringkasan &amp; Blok</button>
-        <button id="nav-3" onclick="switchTab(3)" class="nav-tab px-2.5 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition whitespace-nowrap">3. Audit ISPO</button>
-        <button id="nav-4" onclick="switchTab(4)" class="nav-tab px-2.5 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition whitespace-nowrap">4. Keuangan</button>
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium" style="color: var(--text-muted);">
+        <a href="#beranda" onclick="showView('landing')" class="hover:text-[#F5F7F2] transition whitespace-nowrap">Beranda</a>
+        <a href="#fitur" onclick="showView('landing')" class="hover:text-[#F5F7F2] transition whitespace-nowrap">Fitur</a>
+        <button onclick="showView('dashboard')" class="hover:text-[#F5F7F2] transition whitespace-nowrap">Dashboard</button>
+        <a href="#tentang" onclick="showView('landing')" class="hover:text-[#F5F7F2] transition whitespace-nowrap">Tentang Kami</a>
+        <a href="#kontak" onclick="showView('landing')" class="hover:text-[#F5F7F2] transition whitespace-nowrap">Kontak</a>
       </nav>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <form onsubmit="handleQuickSearch(event)" class="hidden xl:flex items-center bg-white/10 border border-white/15 rounded-xl px-2.5 py-1.5">
-          <input id="quickSearch" type="search" placeholder="Cari desa / koordinat..." class="bg-transparent text-xs text-white placeholder-white/60 w-36 focus:outline-none" />
-        </form>
-        <button id="motionToggle" onclick="toggleMotion()" title="Mode Animasi" class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold whitespace-nowrap transition">
-          Animasi
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="loginNavBtn" onclick="openLogin()" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap" style="background: var(--accent); color: var(--bg-primary);">
+          Masuk
         </button>
-        <button onclick="openPdfPreview()" class="ripple-btn px-3 sm:px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm whitespace-nowrap transition">
-          Unduh PDF
+        <button onclick="toggleMobileMenu()" aria-label="Buka Menu" class="md:hidden p-2 rounded-lg border" style="border-color: var(--border-soft); color: var(--text-main);">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
         </button>
       </div>
     </div>
 
-    <!-- Mobile Nav -->
-    <div class="lg:hidden flex items-center gap-1 overflow-x-auto px-3 pb-2 text-xs font-semibold">
-      <button onclick="switchTab(1)" class="px-3 py-1.5 rounded-lg bg-white/15 text-amber-300 whitespace-nowrap">1. Peta &amp; AI</button>
-      <button onclick="switchTab(2)" class="px-3 py-1.5 rounded-lg text-slate-200 whitespace-nowrap">2. Ringkasan &amp; Blok</button>
-      <button onclick="switchTab(3)" class="px-3 py-1.5 rounded-lg text-slate-200 whitespace-nowrap">3. Audit ISPO</button>
-      <button onclick="switchTab(4)" class="px-3 py-1.5 rounded-lg text-slate-200 whitespace-nowrap">4. Keuangan</button>
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden px-4 pb-4 pt-2 space-y-2 text-sm border-t" style="border-color: var(--border-soft); background: var(--bg-primary);">
+      <a href="#beranda" onclick="showView('landing'); toggleMobileMenu()" class="block py-1.5" style="color: var(--text-muted);">Beranda</a>
+      <a href="#fitur" onclick="showView('landing'); toggleMobileMenu()" class="block py-1.5" style="color: var(--text-muted);">Fitur</a>
+      <button onclick="showView('dashboard'); toggleMobileMenu()" class="block w-full text-left py-1.5" style="color: var(--text-muted);">Dashboard</button>
+      <a href="#tentang" onclick="showView('landing'); toggleMobileMenu()" class="block py-1.5" style="color: var(--text-muted);">Tentang Kami</a>
+      <a href="#kontak" onclick="showView('landing'); toggleMobileMenu()" class="block py-1.5" style="color: var(--text-muted);">Kontak</a>
     </div>
   </header>
 
   <!-- =========================================================
-       HERO SECTION (FULL-BLEED, MODERN & MENGALIR)
+       VIEW 1: LANDING PAGE
   ========================================================= -->
-  <section class="hero-bg text-white py-10 sm:py-14 px-4 sm:px-6 border-b border-emerald-900/60">
-    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-      <div class="lg:col-span-7 space-y-5 min-w-0">
-        <span class="inline-flex items-center gap-2 text-xs font-bold px-3 py-1 rounded-full bg-emerald-400/15 text-emerald-200 border border-emerald-400/30">
-          Satelit Google Earth • Kalibrasi Otomatis 1-Klik • PDF Lengkap
-        </span>
-        <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-tight tracking-tight">
-          Pemetaan Satelit Presisi &amp; <span class="text-amber-300">Keuangan Sawit Mandiri</span>
-        </h1>
-        <p class="text-sm sm:text-base text-slate-200/90 max-w-2xl leading-relaxed">
-          Cukup gambar batas kebun atau unggah KML, lalu tekan 1 tombol kalibrasi otomatis. AI memetakan jarak tanam segitiga, menghindari badan air sungai &amp; jalan, lalu menyusun laporan lengkap dalam 1 file PDF.
-        </p>
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <button onclick="switchTab(1); document.getElementById('workspace').scrollIntoView({behavior:'smooth'})" class="ripple-btn px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-lg transition whitespace-nowrap">
-            Mulai Pemetaan Lahan →
-          </button>
-          <button onclick="openPdfPreview()" class="ripple-btn px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm transition whitespace-nowrap">
-            Pratinjau PDF Lengkap
-          </button>
-        </div>
-      </div>
+  <div id="landingView" class="view-panel view-active">
 
-      <div class="lg:col-span-5 grid grid-cols-2 gap-3.5 min-w-0">
-        <div class="float-card bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 space-y-1 min-w-0">
-          <span class="text-xs text-emerald-200 font-semibold">Luas Kebun Bersih</span>
-          <div id="heroArea" class="font-display font-extrabold text-2xl sm:text-3xl tabular text-white truncate">0,00 Ha</div>
-          <span class="text-[11px] text-slate-300">Dari poligon / KML Anda</span>
-        </div>
-        <div class="float-card bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 space-y-1 min-w-0">
-          <span class="text-xs text-amber-200 font-semibold">Pokok Terdeteksi AI</span>
-          <div id="heroTrees" class="font-display font-extrabold text-2xl sm:text-3xl tabular text-amber-300 truncate">0 Pkk</div>
-          <span class="text-[11px] text-slate-300">Otomatis 9,0m × 7,8m</span>
-        </div>
-        <div class="float-card col-span-2 bg-white text-slate-900 rounded-2xl p-4 shadow-xl space-y-2 min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-palm-700">Identitas Kebun (Tercetak di PDF)</span>
-            <span id="heroAuditChip" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap">Audit ISPO 60%</span>
+    <!-- HERO SECTION (DUA KOLOM) -->
+    <section id="beranda" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Kolom Kiri -->
+        <div class="lg:col-span-6 space-y-6">
+          <span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide" style="background: rgba(165, 232, 135, 0.12); color: var(--accent); border: 1px solid rgba(165, 232, 135, 0.3);">
+            Pertanian Cerdas, Masa Depan Hijau
+          </span>
+
+          <div class="space-y-3">
+            <h1 class="font-serif-title font-bold text-5xl sm:text-6xl lg:text-7xl tracking-tight leading-none" style="color: var(--text-main);">
+              DigiPalm
+            </h1>
+            <h2 class="text-xl sm:text-2xl font-medium leading-snug" style="color: var(--accent);">
+              Solusi Digital untuk Pengelolaan Perkebunan Sawit
+            </h2>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="estateName" type="text" value="Kebun Sawit Mandiri" placeholder="Nama Kebun" class="text-xs font-semibold border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-palm-600 min-w-0" />
-            <input id="estateLocation" type="text" value="" placeholder="Lokasi (Desa / Kabupaten)" class="text-xs font-semibold border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-palm-600 min-w-0" />
-            <input id="estateOwner" type="text" value="" placeholder="Pemilik / Penanggung Jawab" class="text-xs font-semibold border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-palm-600 min-w-0" />
-            <input id="auditDate" type="text" value="17/12/2026" placeholder="Tanggal Audit" class="text-xs font-semibold border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-palm-600 min-w-0" />
+
+          <p class="text-sm sm:text-base leading-relaxed max-w-xl" style="color: var(--text-muted);">
+            Pantau, kelola, dan kembangkan kebun sawit Anda lebih efisien dengan teknologi berbasis data.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button onclick="showView('dashboard')" class="px-6 py-3 rounded-lg text-sm font-semibold transition hover:opacity-95 whitespace-nowrap" style="background: var(--accent); color: var(--bg-primary);">
+              Mulai Sekarang
+            </button>
+            <a href="#fitur" class="px-6 py-3 rounded-lg text-sm font-semibold transition hover:bg-white/5 whitespace-nowrap" style="border: 1px solid var(--border-soft); color: var(--text-main);">
+              Pelajari Lebih Lanjut
+            </a>
+          </div>
+
+          <!-- 3 Keunggulan -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t" style="border-color: var(--border-soft);">
+            <div>
+              <div class="text-xs font-semibold" style="color: var(--accent);">01</div>
+              <div class="text-sm font-semibold mt-0.5">Monitoring Real-Time</div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold" style="color: var(--accent);">02</div>
+              <div class="text-sm font-semibold mt-0.5">Analisis Produktivitas</div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold" style="color: var(--accent);">03</div>
+              <div class="text-sm font-semibold mt-0.5">Manajemen Aset Terpadu</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Hero Visual Golden Hour (Statis, Developer-Only) -->
+        <div class="lg:col-span-6">
+          <div class="golden-frame aspect-[16/10]" data-asset-lock="developer-only">
+            <img
+              src="Industri Sawit dalam Ancaman Asing, Pemerintah Jangan Naif-2.jpg"
+              alt="Lanskap perkebunan kelapa sawit dengan pencahayaan golden hour"
+              loading="eager"
+            />
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- SECTION: PELAJARI LEBIH LANJUT (FITUR-FITUR UTAMA) -->
+    <section id="fitur" class="border-t py-16 sm:py-20" style="border-color: var(--border-soft); background: rgba(18, 61, 43, 0.32);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="max-w-2xl space-y-2">
+          <span class="text-xs font-semibold uppercase tracking-widest" style="color: var(--accent);">Fitur Platform</span>
+          <h2 class="font-serif-title text-3xl sm:text-4xl font-bold">Satu Ekosistem untuk Setiap Keputusan Kebun</h2>
+          <p class="text-sm sm:text-base leading-relaxed" style="color: var(--text-muted);">
+            Seluruh modul pemetaan satelit, audit agronomi, hingga laporan keuangan PSAK 69 terhubung dalam satu workspace yang rapi.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <article class="card-dark p-6 space-y-2">
+            <div class="text-xs font-semibold" style="color: var(--accent);">01 • Pemetaan Satelit</div>
+            <h3 class="text-lg font-semibold">Batas Lahan &amp; KML Presisi</h3>
+            <p class="text-sm leading-relaxed" style="color: var(--text-muted);">Gambar batas kebun langsung di peta satelit Google Earth atau unggah file KML/GeoJSON untuk menghitung luas bersih secara instan.</p>
+          </article>
+
+          <article class="card-dark p-6 space-y-2">
+            <div class="text-xs font-semibold" style="color: var(--accent);">02 • AI &amp; Kalibrasi Otomatis</div>
+            <h3 class="text-lg font-semibold">Deteksi Sungai, Jalan &amp; Pokok</h3>
+            <p class="text-sm leading-relaxed" style="color: var(--text-muted);">Satu klik untuk mengunci pola tanam segitiga 9,0 m × 7,8 m, menghindari badan air sungai dan jalan secara otomatis.</p>
+          </article>
+
+          <article class="card-dark p-6 space-y-2">
+            <div class="text-xs font-semibold" style="color: var(--accent);">03 • Manajemen Blok</div>
+            <h3 class="text-lg font-semibold">Pembagian 6 Blok Kerja</h3>
+            <p class="text-sm leading-relaxed" style="color: var(--text-muted);">Pantau distribusi luas, populasi aktif, kapasitas GAP, dan kebutuhan sisip tanam pada setiap blok secara terukur.</p>
+          </article>
+
+          <article class="card-dark p-6 space-y-2">
+            <div class="text-xs font-semibold" style="color: var(--accent);">04 • Kepatuhan Berkelanjutan</div>
+            <h3 class="text-lg font-semibold">Audit Agronomi &amp; ISPO/RSPO</h3>
+            <p class="text-sm leading-relaxed" style="color: var(--text-muted);">Checklist 8 indikator berbobot lengkap dengan skor kepatuhan otomatis dan ruang catatan resmi auditor lapangan.</p>
+          </article>
+
+          <article class="card-dark p-6 space-y-2">
+            <div class="text-xs font-semibold" style="color: var(--accent);">05 • Keuangan Mandiri</div>
+            <h3 class="text-lg font-semibold">Arus Kas &amp; Neraca PSAK 69</h3>
+            <p class="text-sm leading-relaxed" style="color: var(--text-muted);">Proyeksi arus kas kuartalan Q1–Q4, perhitungan laba bersih tahunan, serta neraca seimbang Aktiva = Pasiva siap audit.</p>
+          </article>
+
+          <article class="card-dark p-6 space-y-2">
+            <div class="text-xs font-semibold" style="color: var(--accent);">06 • Ekspor Terpadu</div>
+            <h3 class="text-lg font-semibold">1x Klik PDF Lengkap (3 Halaman)</h3>
+            <p class="text-sm leading-relaxed" style="color: var(--text-muted);">Unduh seluruh laporan—info lahan, pembagian blok, audit ISPO, hingga keuangan PSAK 69—dalam satu dokumen A4 siap cetak.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: TENTANG KAMI -->
+    <section id="tentang" class="border-t py-16 sm:py-20" style="border-color: var(--border-soft);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5 space-y-2">
+          <span class="text-xs font-semibold uppercase tracking-widest" style="color: var(--accent);">Tentang Kami</span>
+          <h2 class="font-serif-title text-3xl font-bold">Membangun Standar Baru Agribisnis Digital</h2>
+        </div>
+        <div class="lg:col-span-7 text-sm sm:text-base leading-relaxed space-y-4" style="color: var(--text-muted);">
+          <p>DigiPalm dirancang untuk pemilik kebun mandiri, koperasi, dan manajer operasional kelapa sawit yang membutuhkan kejelasan data lahan tanpa kerumitan teknis.</p>
+          <p>Dengan menggabungkan citra satelit, pemodelan spasial otomatis, serta tata kelola keuangan sesuai standar PSAK 69, setiap hektare kebun dapat dikelola secara transparan, produktif, dan berkelanjutan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: KONTAK -->
+    <section id="kontak" class="border-t py-14" style="border-color: var(--border-soft); background: rgba(18, 61, 43, 0.25);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div class="space-y-1">
+          <span class="text-xs font-semibold uppercase tracking-widest" style="color: var(--accent);">Kontak</span>
+          <h3 class="font-serif-title text-2xl font-bold">Siap Mendigitalisasi Kebun Anda?</h3>
+          <p class="text-sm" style="color: var(--text-muted);">Hubungi tim kami di <strong>halo@digipalm.id</strong> atau langsung buka Dashboard.</p>
+        </div>
+        <button onclick="showView('dashboard')" class="px-6 py-3 rounded-lg text-sm font-semibold whitespace-nowrap" style="background: var(--accent); color: var(--bg-primary);">
+          Buka Dashboard DigiPalm
+        </button>
+      </div>
+    </section>
+
+    <footer class="border-t py-6 text-center text-xs" style="border-color: var(--border-soft); color: var(--text-muted);">
+      © 2026 DigiPalm. Hak cipta dilindungi. Platform Manajemen Perkebunan Kelapa Sawit Digital.
+    </footer>
+  </div>
 
   <!-- =========================================================
-       MAIN WORKSPACE
+       VIEW 2: DASHBOARD UTAMA (TRANSISI HALUS + BANNER GOLDEN HOUR)
   ========================================================= -->
-  <main id="workspace" class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8 space-y-6">
+  <div id="dashboardView" class="view-panel view-hidden">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-    <!-- ================= TAB 1: PETA SATELIT & AI ================= -->
-    <section id="tab-1" class="tab-panel space-y-5 fade-in">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold text-slate-600">Lapisan Peta:</span>
-          <button id="layer-hybrid" onclick="setBaseLayer('hybrid')" class="layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition whitespace-nowrap">Satelit Google Earth</button>
-          <button id="layer-terrain" onclick="setBaseLayer('terrain')" class="layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition whitespace-nowrap">Kontur &amp; Elevasi</button>
-          <button id="layer-streets" onclick="setBaseLayer('streets')" class="layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition whitespace-nowrap">Peta Jalan</button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer transition whitespace-nowrap">
-            Import KML / GeoJSON
-            <input type="file" accept=".kml,.geojson,.json" class="hidden" onchange="importGeoFile(event)" />
-          </label>
-          <button onclick="exportKml()" class="px-3 py-1.5 rounded-xl bg-palm-700 hover:bg-palm-800 text-white text-xs font-bold transition whitespace-nowrap">Unduh KML</button>
-          <button onclick="exportGeoJson()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition whitespace-nowrap">Unduh GeoJSON</button>
+      <!-- Banner Dashboard (Memakai Visual Golden Hour dari Landing Page) -->
+      <div class="dash-banner" data-asset-lock="developer-only">
+        <img src="Industri Sawit dalam Ancaman Asing, Pemerintah Jangan Naif-2.jpg" alt="Banner Perkebunan DigiPalm" />
+        <div class="dash-banner-overlay p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-xs font-semibold uppercase tracking-widest" style="color: var(--accent);">Panel Operasional DigiPalm</span>
+            <h1 class="font-serif-title text-2xl sm:text-3xl font-bold text-[#F5F7F2]">Manajemen Lahan, AI &amp; Keuangan PSAK 69</h1>
+            <p class="text-xs sm:text-sm" style="color: var(--text-muted);">Gambar batas kebun atau import KML, lalu jalankan kalibrasi otomatis 1-klik.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="showView('landing')" class="px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap" style="border: 1px solid var(--border-soft); background: rgba(9,39,25,0.6); color: var(--text-main);">
+              ← Beranda
+            </button>
+            <button onclick="downloadPdf()" class="px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap" style="background: var(--accent); color: var(--bg-primary);">
+              Unduh PDF Lengkap
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Panel Wizard Ringkas -->
-        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4 min-w-0">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="font-display font-bold text-base text-slate-900">Wizard Pemetaan &amp; AI</h2>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-palm-50 text-palm-700 whitespace-nowrap">Otomatis 1-Klik</span>
-          </div>
+      <!-- Identitas Kebun -->
+      <div class="card-dark p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <input id="estateName" type="text" value="Kebun Sawit Mandiri" placeholder="Nama Kebun" class="rounded-lg px-3 py-2 bg-[#092719] border text-[#F5F7F2] focus:outline-none" style="border-color: var(--border-soft);" />
+        <input id="estateLocation" type="text" placeholder="Lokasi (Desa / Kabupaten)" class="rounded-lg px-3 py-2 bg-[#092719] border text-[#F5F7F2] focus:outline-none" style="border-color: var(--border-soft);" />
+        <input id="estateOwner" type="text" placeholder="Pemilik / Penanggung Jawab" class="rounded-lg px-3 py-2 bg-[#092719] border text-[#F5F7F2] focus:outline-none" style="border-color: var(--border-soft);" />
+        <input id="auditDate" type="text" value="17/12/2026" placeholder="Tanggal Audit" class="rounded-lg px-3 py-2 bg-[#092719] border text-[#F5F7F2] focus:outline-none" style="border-color: var(--border-soft);" />
+      </div>
 
-          <div class="grid grid-cols-4 gap-1 text-[11px] font-bold">
-            <button id="stepBtn-1" onclick="setStep(1)" class="step-btn py-1.5 rounded-lg bg-slate-900 text-white">1. Lokasi</button>
-            <button id="stepBtn-2" onclick="setStep(2)" class="step-btn py-1.5 rounded-lg bg-slate-100 text-slate-600">2. Batas</button>
-            <button id="stepBtn-3" onclick="setStep(3)" class="step-btn py-1.5 rounded-lg bg-slate-100 text-slate-600">3. Objek</button>
-            <button id="stepBtn-4" onclick="setStep(4)" class="step-btn py-1.5 rounded-lg bg-slate-100 text-slate-600">4. AI &amp; Info</button>
-          </div>
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card-dark p-4 space-y-1">
+          <span class="text-xs" style="color: var(--text-muted);">Luas Kebun Bersih</span>
+          <div id="kpiArea" class="text-2xl font-bold tabular text-[#F5F7F2]">0,00 Ha</div>
+        </div>
+        <div class="card-dark p-4 space-y-1">
+          <span class="text-xs" style="color: var(--text-muted);">Pokok Aktif AI</span>
+          <div id="kpiTrees" class="text-2xl font-bold tabular" style="color: var(--accent);">0 Pkk</div>
+        </div>
+        <div class="card-dark p-4 space-y-1">
+          <span class="text-xs" style="color: var(--text-muted);">Estimasi TBS / Bulan</span>
+          <div id="kpiTon" class="text-2xl font-bold tabular text-[#F5F7F2]">0,00 Ton</div>
+        </div>
+        <div class="card-dark p-4 space-y-1">
+          <span class="text-xs" style="color: var(--text-muted);">Skor Audit ISPO</span>
+          <div id="kpiIspo" class="text-2xl font-bold tabular" style="color: var(--accent);">60%</div>
+        </div>
+      </div>
 
-          <!-- Step 1: Lokasi -->
-          <div id="step-1" class="step-panel space-y-3 text-xs">
-            <p class="text-slate-600 leading-relaxed">Cari nama desa/kabupaten atau masukkan koordinat (<code>lat, lng</code>) untuk mengarahkan peta ke lokasi kebun Anda.</p>
+      <!-- Tabs Dashboard -->
+      <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <button id="dtab-1" onclick="switchDashTab(1)" class="px-4 py-2 rounded-lg" style="background: var(--accent); color: var(--bg-primary);">1. Peta Satelit &amp; AI</button>
+        <button id="dtab-2" onclick="switchDashTab(2)" class="px-4 py-2 rounded-lg border" style="border-color: var(--border-soft); color: var(--text-muted);">2. 6 Blok &amp; Audit ISPO</button>
+        <button id="dtab-3" onclick="switchDashTab(3)" class="px-4 py-2 rounded-lg border" style="border-color: var(--border-soft); color: var(--text-muted);">3. Keuangan PSAK 69</button>
+      </div>
+
+      <!-- Tab 1: Peta Satelit & AI -->
+      <section id="dpanel-1" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-4 card-dark p-5 space-y-4 text-xs">
+          <div class="space-y-2">
+            <label class="font-semibold block" style="color: var(--text-muted);">Cari Lokasi / Koordinat</label>
             <div class="flex gap-2">
-              <input id="mapSearchInput" type="search" placeholder="Contoh: Rokan Hulu, Riau" class="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:border-palm-600" />
-              <button onclick="searchLocation()" class="px-3.5 py-2 rounded-xl bg-palm-700 hover:bg-palm-800 text-white font-bold shrink-0">Cari</button>
-            </div>
-            <button onclick="locateUser()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">Gunakan Lokasi GPS Saya</button>
-            <p id="mapSearchMsg" class="text-rose-600 font-medium"></p>
-          </div>
-
-          <!-- Step 2: Batas Kebun -->
-          <div id="step-2" class="step-panel hidden space-y-3 text-xs">
-            <p class="text-slate-600 leading-relaxed">Klik setiap sudut batas kebun langsung di peta satelit. Minimal 3 titik, lalu tekan <strong>Selesai</strong>.</p>
-            <button onclick="startDraw('area')" class="w-full py-2.5 rounded-xl bg-palm-700 hover:bg-palm-800 text-white font-bold">Mulai Gambar Batas Kebun</button>
-            <button onclick="clearAllMapData()" class="w-full py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 font-bold">Bersihkan Kanvas Peta</button>
-            <div id="areaStatus" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">Belum ada batas kebun yang digambar.</div>
-          </div>
-
-          <!-- Step 3: Objek / Area Larangan (Opsional Manual) -->
-          <div id="step-3" class="step-panel hidden space-y-3 text-xs">
-            <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 leading-relaxed">
-              <strong>Deteksi Otomatis Aktif:</strong> Sungai, badan air (<code>riverbank</code>), dan jalan akan dideteksi otomatis saat Anda menekan tombol pindai AI di Langkah 4 tanpa perlu konfigurasi manual.
-            </div>
-            <p class="text-slate-600">Jika ada sungai kecil atau bangunan yang belum terdaftar di peta, tandai manual di sini:</p>
-            <div class="grid grid-cols-2 gap-2">
-              <button onclick="startDraw('zona')" class="py-2 px-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold">+ Sungai / Larangan</button>
-              <button onclick="startDraw('pin')" class="py-2 px-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-bold">+ Titik Penting</button>
-            </div>
-            <div id="exclusionList" class="text-slate-500">Belum ada tambahan area manual.</div>
-          </div>
-
-          <!-- Step 4: KALIBRASI OTOMATIS 1-KLIK & PENJABARAN LAHAN -->
-          <div id="step-4" class="step-panel hidden space-y-3 text-xs">
-            <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-palm-900 text-white p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-display font-bold text-sm">AI Kalibrasi Otomatis</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 whitespace-nowrap">Tanpa Konfigurasi</span>
-              </div>
-              <p class="text-[11px] text-slate-200/90 leading-relaxed">
-                Satu klik untuk otomatis mengunci pola tanam segitiga <strong>9,0 m × 7,8 m</strong>, mendeteksi sungai/badan air &amp; jalan di sekitar kebun, membuang titik di area air, dan menyusun spesifikasi lahan.
-              </p>
-              <button id="scanBtn" onclick="runAutoAiScan()" class="ripple-btn w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow transition">
-                Pindai &amp; Kalibrasi Otomatis (AI)
-              </button>
-            </div>
-
-            <div id="osmStatusBox" class="hidden p-2.5 rounded-xl text-[11px] font-semibold border"></div>
-
-            <!-- Kartu Penjabaran Info & Spesifikasi Lahan (Bahasa Awam) -->
-            <div id="landSummaryCard" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-2.5 text-slate-800 fade-in">
-              <h3 class="font-display font-bold text-sm text-palm-900">Penjabaran Info &amp; Spesifikasi Lahan</h3>
-              <ul id="landSummaryList" class="space-y-1.5 text-xs leading-relaxed"></ul>
-              <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                <button onclick="syncMapToFinance()" class="flex-1 py-2 rounded-xl bg-palm-700 hover:bg-palm-800 text-white font-bold text-xs transition">
-                  Terapkan ke Keuangan →
-                </button>
-                <button onclick="openPdfPreview()" class="flex-1 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition">
-                  Unduh PDF Lengkap
-                </button>
-              </div>
+              <input id="mapSearchInput" type="search" placeholder="Rokan Hulu, Riau" class="flex-1 min-w-0 rounded-lg px-3 py-2 bg-[#092719] border text-[#F5F7F2]" style="border-color: var(--border-soft);" />
+              <button onclick="searchLocation()" class="px-3 py-2 rounded-lg font-semibold shrink-0" style="background: var(--accent); color: var(--bg-primary);">Cari</button>
             </div>
           </div>
 
-          <div class="flex gap-2 pt-2 border-t border-slate-100">
-            <button onclick="setStep(Math.max(1, currentStep - 1))" class="flex-1 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700">← Kembali</button>
-            <button onclick="setStep(Math.min(4, currentStep + 1))" class="flex-1 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Lanjut →</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="startDraw('area')" class="py-2 rounded-lg font-semibold" style="background: rgba(165,232,135,0.16); color: var(--accent); border: 1px solid rgba(165,232,135,0.35);">Gambar Batas</button>
+            <button onclick="startDraw('zona')" class="py-2 rounded-lg font-semibold border border-rose-400/40 text-rose-200">+ Sungai Manual</button>
           </div>
+
+          <div class="flex gap-2">
+            <label class="flex-1 text-center py-2 rounded-lg border cursor-pointer font-semibold" style="border-color: var(--border-soft); color: var(--text-main);">
+              Import KML/GeoJSON
+              <input type="file" accept=".kml,.geojson,.json" class="hidden" onchange="importGeoFile(event)" />
+            </label>
+            <button onclick="clearAllMapData()" class="px-3 py-2 rounded-lg border border-rose-400/40 text-rose-200 font-semibold">Reset</button>
+          </div>
+
+          <button id="scanBtn" onclick="runAutoAiScan()" class="w-full py-2.5 rounded-lg text-sm font-bold transition" style="background: var(--accent); color: var(--bg-primary);">
+            Pindai &amp; Kalibrasi Otomatis (AI)
+          </button>
+
+          <div id="osmStatusBox" class="hidden p-2.5 rounded-lg text-[11px] border" style="border-color: var(--border-soft); color: var(--text-muted);"></div>
+          <ul id="landSummaryList" class="hidden space-y-1.5 text-[11px] leading-relaxed p-3 rounded-lg bg-[#092719] border" style="border-color: var(--border-soft);"></ul>
         </div>
 
-        <!-- Kanvas Peta -->
-        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden min-w-0">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-700">
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-palm-600 inline-block"></i> Sawit AI</span>
-              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-lime-400 inline-block"></i> Siap Sisip</span>
-              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></i> Sungai &amp; Sempadan</span>
-              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></i> Jalan / Lereng</span>
-              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></i> Titik Penting</span>
-            </div>
-            <span id="cursorCoord" class="font-mono text-slate-500">-</span>
-          </div>
-
-          <div id="drawBar" class="hidden px-4 py-2.5 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span id="drawBarText" class="font-bold text-amber-950">Klik sudut-sudut kebun di peta...</span>
-            <div class="flex items-center gap-1.5">
-              <button onclick="undoDrawPoint()" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-bold text-amber-900">↶ Hapus</button>
-              <button onclick="cancelDraw()" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 font-bold text-rose-700">Batal</button>
-              <button onclick="finishDraw()" class="px-3 py-1 rounded-lg bg-palm-700 text-white font-bold">✓ Selesai</button>
+        <div class="lg:col-span-8 card-dark p-3 space-y-2">
+          <div id="drawBar" class="hidden flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#092719] text-xs">
+            <span id="drawBarText" style="color: var(--accent);">Klik sudut-sudut kebun di peta...</span>
+            <div class="flex gap-2">
+              <button onclick="cancelDraw()" class="px-2.5 py-1 rounded border text-rose-200 border-rose-400/40">Batal</button>
+              <button onclick="finishDraw()" class="px-3 py-1 rounded font-semibold" style="background: var(--accent); color: var(--bg-primary);">Selesai</button>
             </div>
           </div>
-
           <div id="map"></div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ================= TAB 2: RINGKASAN, BLOK & CATATAN ================= -->
-    <section id="tab-2" class="tab-panel hidden space-y-5 fade-in">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm min-w-0">
-          <span class="text-xs font-semibold text-slate-500">Kerapatan Tanam Aktual</span>
-          <div id="kpiDensity" class="text-2xl font-display font-extrabold text-slate-900 mt-1 tabular">0,0 pkk/Ha</div>
-          <p id="kpiDensityNote" class="text-xs text-slate-500 mt-0.5">Target GAP: 136 pkk/Ha</p>
+      <!-- Tab 2: 6 Blok & Audit ISPO -->
+      <section id="dpanel-2" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 card-dark p-5 space-y-3">
+          <h3 class="font-serif-title text-lg font-bold">Pembagian 6 Blok Kerja</h3>
+          <div id="blockCards" class="grid grid-cols-2 gap-3 text-xs"></div>
         </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm min-w-0">
-          <span class="text-xs font-semibold text-slate-500">Estimasi Panen Bulanan</span>
-          <div id="kpiMonthTon" class="text-2xl font-display font-extrabold text-palm-700 mt-1 tabular">0,00 Ton</div>
-          <p id="kpiYearTon" class="text-xs text-slate-500 mt-0.5">Tahunan: 0,00 Ton</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm min-w-0">
-          <span class="text-xs font-semibold text-slate-500">Laba Bersih / Tahun</span>
-          <div id="kpiNetYear" class="text-2xl font-display font-extrabold text-emerald-700 mt-1 tabular">Rp 0</div>
-          <p class="text-xs text-slate-500 mt-0.5">Setelah biaya rawat lahan</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm min-w-0">
-          <span class="text-xs font-semibold text-slate-500">Peluang Sisip Tanam</span>
-          <div id="kpiMissing" class="text-2xl font-display font-extrabold text-amber-600 mt-1 tabular">0 Pkk</div>
-          <p class="text-xs text-slate-500 mt-0.5">Titik kosong siap diisi</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm min-w-0">
-          <h3 class="font-display font-bold text-base text-slate-900">Perbandingan Aktual vs Optimal GAP</h3>
-          <p class="text-xs text-slate-500 mb-3">Pendapatan &amp; biaya perawatan tahunan (Juta Rp)</p>
-          <div class="h-60"><canvas id="overviewChart"></canvas></div>
-        </div>
-        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 min-w-0">
+        <div class="lg:col-span-7 card-dark p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-base text-slate-900">Catatan &amp; Pembagian Blok Kebun</h3>
-            <span class="text-xs font-semibold text-palm-700">6 Blok Kerja Standar</span>
+            <h3 class="font-serif-title text-lg font-bold">Checklist Audit ISPO/RSPO</h3>
+            <span id="auditScoreText" class="font-bold text-xl tabular" style="color: var(--accent);">60%</span>
           </div>
-          <div id="blockCards" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+          <div id="auditList" class="space-y-2 text-xs"></div>
+          <textarea id="auditorNotes" rows="3" placeholder="Catatan resmi auditor lapangan..." class="w-full rounded-lg p-3 text-xs bg-[#092719] border text-[#F5F7F2]" style="border-color: var(--border-soft);"></textarea>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ================= TAB 3: AUDIT ISPO & KESEHATAN ================= -->
-    <section id="tab-3" class="tab-panel hidden space-y-5 fade-in">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 min-w-0">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="font-display font-bold text-base text-slate-900">Checklist Audit Agronomi &amp; ISPO/RSPO</h3>
-              <p class="text-xs text-slate-500">Centang indikator yang telah terpenuhi di lapangan</p>
-            </div>
-            <div class="text-right shrink-0">
-              <div id="auditScoreText" class="font-display font-extrabold text-2xl text-palm-700 tabular">60%</div>
-              <div id="auditStatusText" class="text-[11px] font-bold text-amber-700">Perlu Perbaikan</div>
-            </div>
-          </div>
-          <div id="auditList" class="space-y-2"></div>
-        </div>
-        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 min-w-0">
-          <h3 class="font-display font-bold text-base text-slate-900">Catatan Resmi Auditor</h3>
-          <textarea id="auditorNotes" rows="8" class="w-full border border-slate-200 rounded-xl p-3 text-xs leading-relaxed focus:outline-none focus:border-palm-600" placeholder="Tuliskan temuan lapangan, kondisi drainase, pemupukan, dan rekomendasi tindak lanjut..."></textarea>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= TAB 4: KEUANGAN MANDIRI & PSAK 69 ================= -->
-    <section id="tab-4" class="tab-panel hidden space-y-5 fade-in">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 min-w-0">
-          <h3 class="font-display font-bold text-base text-slate-900">Parameter Lahan &amp; Modal Swadana (100%)</h3>
-          <div class="grid grid-cols-2 gap-3 text-xs">
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Luas Lahan (Ha)</label>
-              <input id="finArea" type="number" step="0.1" min="0.1" value="6" oninput="recalcFinance()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Jumlah Pokok Aktif</label>
-              <input id="finTrees" type="number" step="1" min="1" value="200" oninput="recalcFinance()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Produksi TBS / Pkk / Bln (Kg)</label>
-              <input id="finYield" type="number" step="0.5" min="1" value="15" oninput="recalcFinance()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Harga Jual TBS (Rp/Kg)</label>
-              <input id="finPrice" type="number" step="50" min="500" value="2650" oninput="recalcFinance()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Biaya Rawat / Bln (Juta Rp)</label>
-              <input id="finMaintJt" type="number" step="0.1" min="0" value="3" oninput="recalcFinance()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Setoran Modal Awal (Juta Rp)</label>
-              <input id="finCapexJt" type="number" step="1" min="0" value="100" oninput="recalcFinance()" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold" />
-            </div>
-          </div>
-          <div class="pt-2 border-t border-slate-100 flex gap-2">
-            <button onclick="exportFinanceCsv()" class="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Unduh CSV</button>
-            <button onclick="openPdfPreview()" class="flex-1 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">Unduh PDF Lengkap</button>
-          </div>
+      <!-- Tab 3: Keuangan PSAK 69 -->
+      <section id="dpanel-3" class="hidden space-y-5">
+        <div class="card-dark p-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+          <div><label class="block mb-1" style="color: var(--text-muted);">Luas (Ha)</label><input id="finArea" type="number" step="0.1" value="6" oninput="recalcFinance()" class="w-full rounded-lg px-2.5 py-1.5 bg-[#092719] border text-[#F5F7F2] font-bold" style="border-color: var(--border-soft);" /></div>
+          <div><label class="block mb-1" style="color: var(--text-muted);">Pokok Aktif</label><input id="finTrees" type="number" value="200" oninput="recalcFinance()" class="w-full rounded-lg px-2.5 py-1.5 bg-[#092719] border text-[#F5F7F2] font-bold" style="border-color: var(--border-soft);" /></div>
+          <div><label class="block mb-1" style="color: var(--text-muted);">TBS/Pkk/Bln (Kg)</label><input id="finYield" type="number" step="0.5" value="15" oninput="recalcFinance()" class="w-full rounded-lg px-2.5 py-1.5 bg-[#092719] border text-[#F5F7F2] font-bold" style="border-color: var(--border-soft);" /></div>
+          <div><label class="block mb-1" style="color: var(--text-muted);">Harga TBS (Rp)</label><input id="finPrice" type="number" step="50" value="2650" oninput="recalcFinance()" class="w-full rounded-lg px-2.5 py-1.5 bg-[#092719] border text-[#F5F7F2] font-bold" style="border-color: var(--border-soft);" /></div>
+          <div><label class="block mb-1" style="color: var(--text-muted);">Biaya Rawat/Bln (Jt)</label><input id="finMaintJt" type="number" step="0.1" value="3" oninput="recalcFinance()" class="w-full rounded-lg px-2.5 py-1.5 bg-[#092719] border text-[#F5F7F2] font-bold" style="border-color: var(--border-soft);" /></div>
+          <div><label class="block mb-1" style="color: var(--text-muted);">Modal Awal (Jt)</label><input id="finCapexJt" type="number" step="1" value="100" oninput="recalcFinance()" class="w-full rounded-lg px-2.5 py-1.5 bg-[#092719] border text-[#F5F7F2] font-bold" style="border-color: var(--border-soft);" /></div>
         </div>
 
-        <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 min-w-0">
-          <h3 class="font-display font-bold text-base text-slate-900">Arus Kas Kuartalan Tahun ke-1 (PSAK 69)</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs border-collapse">
-              <thead>
-                <tr class="bg-slate-900 text-white">
-                  <th class="py-2 px-3 text-left rounded-tl-lg">Komponen</th>
-                  <th class="py-2 px-2 text-right">Q1</th>
-                  <th class="py-2 px-2 text-right">Q2</th>
-                  <th class="py-2 px-2 text-right">Q3</th>
-                  <th class="py-2 px-2 text-right">Q4</th>
-                  <th class="py-2 px-3 text-right rounded-tr-lg">Total Thn-1</th>
-                </tr>
-              </thead>
-              <tbody id="cfBody" class="divide-y divide-slate-200 tabular"></tbody>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs tabular">
+          <div class="card-dark p-5 overflow-x-auto">
+            <h3 class="font-serif-title text-lg font-bold mb-3">Arus Kas Kuartalan Tahun ke-1</h3>
+            <table class="w-full border-collapse">
+              <thead><tr class="border-b" style="border-color: var(--border-soft); color: var(--accent);"><th class="py-2 text-left">Komponen</th><th class="text-right">Q1</th><th class="text-right">Q2</th><th class="text-right">Q3</th><th class="text-right">Q4</th><th class="text-right">Total</th></tr></thead>
+              <tbody id="cfBody" class="divide-y" style="border-color: var(--border-soft);"></tbody>
+            </table>
+          </div>
+          <div class="card-dark p-5 overflow-x-auto">
+            <h3 class="font-serif-title text-lg font-bold mb-3">Neraca PSAK 69 (Seimbang)</h3>
+            <table class="w-full border-collapse">
+              <tbody id="bsBody" class="divide-y" style="border-color: var(--border-soft);"></tbody>
             </table>
           </div>
         </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(5, 22, 14, 0.78);">
+    <div class="card-dark w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-title text-xl font-bold">Masuk ke DigiPalm</h3>
+        <button onclick="closeLogin()" class="text-xs px-2.5 py-1 rounded border" style="border-color: var(--border-soft); color: var(--text-muted);">Tutup</button>
       </div>
-
-      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-display font-bold text-base text-slate-900">Neraca Keuangan Akhir Tahun ke-1 (PSAK 69)</h3>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">Aktiva = Pasiva (Seimbang)</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs tabular">
-          <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <div class="bg-slate-800 text-white px-3 py-2 font-bold">AKTIVA (ASET)</div>
-            <table class="w-full"><tbody id="bsAssets" class="divide-y divide-slate-200"></tbody></table>
-          </div>
-          <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <div class="bg-slate-800 text-white px-3 py-2 font-bold">PASIVA (KEWAJIBAN &amp; EKUITAS)</div>
-            <table class="w-full"><tbody id="bsLiab" class="divide-y divide-slate-200"></tbody></table>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 max-w-[90vw] text-center"></div>
-
-  <!-- Modal Pratinjau PDF Lengkap -->
-  <div id="pdfModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-3">
+      <form onsubmit="submitLogin(event)" class="space-y-3 text-xs">
         <div>
-          <h3 class="font-display font-bold text-base text-slate-900">Laporan Resmi Lengkap DigiPalm (PDF A4)</h3>
-          <p class="text-xs text-slate-500">3 halaman terpadu: Info Lahan + 6 Blok &amp; Audit ISPO + Keuangan PSAK 69</p>
+          <label class="block mb-1" style="color: var(--text-muted);">Email</label>
+          <input type="email" required placeholder="nama@perusahaan.com" class="w-full rounded-lg px-3 py-2 bg-[#092719] border text-[#F5F7F2]" style="border-color: var(--border-soft);" />
         </div>
-        <button onclick="closePdfPreview()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold shrink-0">Tutup</button>
-      </div>
-      <div id="pdfPreviewBody" class="text-xs space-y-2 text-slate-700"></div>
-      <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
-        <button onclick="downloadPdf()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">Unduh 1 File PDF Lengkap (.pdf)</button>
-      </div>
+        <div>
+          <label class="block mb-1" style="color: var(--text-muted);">Kata Sandi</label>
+          <input type="password" required placeholder="••••••••" class="w-full rounded-lg px-3 py-2 bg-[#092719] border text-[#F5F7F2]" style="border-color: var(--border-soft);" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg font-bold text-sm" style="background: var(--accent); color: var(--bg-primary);">
+          Masuk ke Dashboard
+        </button>
+      </form>
     </div>
   </div>
 
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-semibold opacity-0 pointer-events-none transition-opacity" style="background: var(--accent); color: var(--bg-primary);"></div>
+
   <script>
-    // =========================================================
-    //  STATE GLOBAL
-    // =========================================================
-    let currentStep = 1;
-    let drawMode = null;
-    let drawPts = [];
-    let drawPreview = null;
-    let estatePolygon = [];
-    let exclusionZones = [];
-    let redPins = [];
-    let aiPoints = [];
-    let scanStats = { riverCount: 0, roadCount: 0, countBlocked: 0, countTree: 0, countEmpty: 0, countSlope: 0, fillPct: 0 };
-    let overviewChart = null;
-    let finSnapshot = {};
-
-    const auditItems = [
-      { label: 'Legalitas Lahan & Surat Tanda Daftar Budidaya (STDB)', w: 20, ok: true },
-      { label: 'Benih Kelapa Sawit Bersertifikat (DxP)', w: 15, ok: true },
-      { label: 'Pencatatan Tonase Panen & Biaya Rawat Bulanan', w: 15, ok: true },
-      { label: 'Pemupukan Berimbang Sesuai Rekomendasi', w: 10, ok: true },
-      { label: 'Kerapatan Tanam Mendekati Standar GAP (≥ 85%)', w: 15, ok: false },
-      { label: 'Pengelolaan Limbah B3 Kemasan Pupuk/Pestisida', w: 10, ok: false },
-      { label: 'APD & K3 Pemanen serta Penyemprot', w: 10, ok: false },
-      { label: 'Pemeliharaan Drainase & Jalan Panen', w: 5, ok: false }
-    ];
-
-    // =========================================================
-    //  PETA SATELIT (GOOGLE EARTH + FALLBACK ESRI)
-    // =========================================================
-    const map = L.map('map', { maxZoom: 21 }).setView([0.5071, 101.4478], 13);
-    const layerHybrid = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 21, attribution: '© Google Earth' }).addTo(map);
-    const layerTerrain = L.tileLayer('https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', { maxZoom: 21, attribution: '© Google Terrain' });
-    const layerStreets = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 21, attribution: '© Google Maps' });
-    const layerEsri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 21, maxNativeZoom: 17, attribution: '© Esri' });
-    layerHybrid.on('tileerror', () => { if (!map.hasLayer(layerEsri) && map.hasLayer(layerHybrid)) layerEsri.addTo(map); });
-
-    const grpArea = L.layerGroup().addTo(map);
-    const grpZones = L.layerGroup().addTo(map);
-    const grpOsm = L.layerGroup().addTo(map);
-    const grpAi = L.layerGroup().addTo(map);
-    const grpPins = L.layerGroup().addTo(map);
-
-    function setBaseLayer(type) {
-      [layerHybrid, layerTerrain, layerStreets, layerEsri].forEach(l => map.removeLayer(l));
-      document.querySelectorAll('.layer-btn').forEach(b => b.className = 'layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition whitespace-nowrap');
-      if (type === 'hybrid') { layerHybrid.addTo(map); document.getElementById('layer-hybrid').className = 'layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition whitespace-nowrap'; }
-      if (type === 'terrain') { layerTerrain.addTo(map); document.getElementById('layer-terrain').className = 'layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition whitespace-nowrap'; }
-      if (type === 'streets') { layerStreets.addTo(map); document.getElementById('layer-streets').className = 'layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition whitespace-nowrap'; }
+    // Navigasi Landing <-> Dashboard dengan transisi halus
+    function showView(target) {
+      const landing = document.getElementById('landingView');
+      const dash = document.getElementById('dashboardView');
+      if (target === 'dashboard') {
+        landing.className = 'view-panel view-hidden';
+        dash.className = 'view-panel view-active';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => { if (map) map.invalidateSize(); }, 250);
+      } else {
+        dash.className = 'view-panel view-hidden';
+        landing.className = 'view-panel view-active';
+      }
     }
 
-    map.on('mousemove', e => {
-      document.getElementById('cursorCoord').textContent = e.latlng.lat.toFixed(5) + ', ' + e.latlng.lng.toFixed(5);
-    });
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+    function openLogin() { document.getElementById('loginModal').classList.remove('hidden'); }
+    function closeLogin() { document.getElementById('loginModal').classList.add('hidden'); }
+    function submitLogin(e) {
+      e.preventDefault();
+      closeLogin();
+      document.getElementById('loginNavBtn').textContent = 'Dashboard';
+      document.getElementById('loginNavBtn').onclick = () => showView('dashboard');
+      showView('dashboard');
+      toast('Berhasil masuk ke Dashboard DigiPalm.');
+    }
 
-    map.on('click', e => {
-      if (!drawMode) return;
-      if (drawMode === 'pin') {
-        redPins.push([e.latlng.lat, e.latlng.lng]);
-        renderMapLayers();
-        toast('Titik penting ditambahkan');
-        cancelDraw();
-        return;
-      }
-      drawPts.push([e.latlng.lat, e.latlng.lng]);
-      if (drawPreview) map.removeLayer(drawPreview);
-      drawPreview = L.polygon(drawPts, { color: drawMode === 'area' ? '#facc15' : '#e11d48', weight: 2.5, dashArray: '5,5', fillOpacity: 0.15 }).addTo(map);
-      document.getElementById('drawBarText').textContent = `Tercatat ${drawPts.length} titik. Klik lagi atau tekan Selesai.`;
-    });
+    function switchDashTab(n) {
+      [1,2,3].forEach(i => {
+        document.getElementById('dpanel-' + i).classList.toggle('hidden', i !== n);
+        const btn = document.getElementById('dtab-' + i);
+        if (i === n) {
+          btn.style.background = 'var(--accent)';
+          btn.style.color = 'var(--bg-primary)';
+          btn.style.border = 'none';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--text-muted)';
+          btn.style.border = '1px solid var(--border-soft)';
+        }
+      });
+      if (n === 1) setTimeout(() => map.invalidateSize(), 150);
+      if (n === 2 || n === 3) recalcFinance();
+    }
 
     let toastTimer = null;
     function toast(msg) {
@@ -547,48 +565,50 @@
       el.textContent = msg;
       el.style.opacity = '1';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.style.opacity = '0', 2800);
+      toastTimer = setTimeout(() => el.style.opacity = '0', 2600);
     }
 
     function fmtRp(n) { return (n < 0 ? '-' : '') + 'Rp ' + Math.round(Math.abs(n)).toLocaleString('id-ID'); }
 
-    function switchTab(n) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('tab-' + n).classList.remove('hidden');
-      document.querySelectorAll('.nav-tab').forEach((b, i) => {
-        b.className = (i + 1 === n)
-          ? 'nav-tab px-2.5 py-1.5 rounded-lg bg-white/15 text-amber-300 transition whitespace-nowrap'
-          : 'nav-tab px-2.5 py-1.5 rounded-lg text-slate-200 hover:bg-white/10 transition whitespace-nowrap';
-      });
-      if (n === 1) setTimeout(() => map.invalidateSize(), 150);
-      if (n === 2 || n === 4) recalcFinance();
-    }
+    // =========================================================
+    //  PETA SATELIT + AI DETEKSI SUNGAI & JALAN OTOMATIS
+    // =========================================================
+    let drawMode = null, drawPts = [], drawPreview = null;
+    let estatePolygon = [], exclusionZones = [], aiPoints = [];
+    let scanStats = { riverCount: 0, roadCount: 0, countBlocked: 0 };
+    let finSnapshot = {};
 
-    function toggleMotion() {
-      document.body.classList.toggle('reduced-motion');
-      const isReduced = document.body.classList.contains('reduced-motion');
-      document.getElementById('motionToggle').textContent = isReduced ? 'Hemat Gerak' : 'Animasi';
-    }
+    const auditItems = [
+      { label: 'Legalitas Lahan & STDB', w: 20, ok: true },
+      { label: 'Benih Bersertifikat (DxP)', w: 15, ok: true },
+      { label: 'Pencatatan Panen & Biaya Bulanan', w: 15, ok: true },
+      { label: 'Pemupukan Berimbang', w: 10, ok: true },
+      { label: 'Kerapatan Tanam GAP (≥ 85%)', w: 15, ok: false },
+      { label: 'Pengelolaan Limbah B3', w: 10, ok: false },
+      { label: 'APD & K3 Pekerja Kebun', w: 10, ok: false },
+      { label: 'Pemeliharaan Drainase & Jalan', w: 5, ok: false }
+    ];
 
-    function setStep(n) {
-      currentStep = n;
-      document.querySelectorAll('.step-panel').forEach(el => el.classList.add('hidden'));
-      document.getElementById('step-' + n).classList.remove('hidden');
-      document.querySelectorAll('.step-btn').forEach((b, i) => {
-        b.className = (i + 1 === n) ? 'step-btn py-1.5 rounded-lg bg-slate-900 text-white' : 'step-btn py-1.5 rounded-lg bg-slate-100 text-slate-600';
-      });
-    }
+    const map = L.map('map', { maxZoom: 21 }).setView([0.5071, 101.4478], 13);
+    L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 21, attribution: '© Google Earth' }).addTo(map);
+    const grpArea = L.layerGroup().addTo(map);
+    const grpZones = L.layerGroup().addTo(map);
+    const grpOsm = L.layerGroup().addTo(map);
+    const grpAi = L.layerGroup().addTo(map);
+
+    map.on('click', e => {
+      if (!drawMode) return;
+      drawPts.push([e.latlng.lat, e.latlng.lng]);
+      if (drawPreview) map.removeLayer(drawPreview);
+      drawPreview = L.polygon(drawPts, { color: drawMode === 'area' ? '#A5E887' : '#fb7185', weight: 2.5, dashArray: '5,5', fillOpacity: 0.15 }).addTo(map);
+      document.getElementById('drawBarText').textContent = `Tercatat ${drawPts.length} titik. Klik lagi atau tekan Selesai.`;
+    });
 
     function startDraw(mode) {
-      drawMode = mode;
-      drawPts = [];
+      drawMode = mode; drawPts = [];
       if (drawPreview) map.removeLayer(drawPreview);
       document.getElementById('drawBar').classList.remove('hidden');
-      document.getElementById('drawBarText').textContent = mode === 'pin' ? 'Klik lokasi titik penting di peta...' : 'Klik sudut-sudut poligon di peta...';
-    }
-    function undoDrawPoint() {
-      drawPts.pop();
-      if (drawPreview) { map.removeLayer(drawPreview); drawPreview = drawPts.length ? L.polygon(drawPts, { color: '#facc15', dashArray: '5,5' }).addTo(map) : null; }
+      document.getElementById('drawBarText').textContent = mode === 'area' ? 'Klik sudut batas kebun di peta...' : 'Klik area sungai / larangan...';
     }
     function cancelDraw() {
       drawMode = null; drawPts = [];
@@ -599,142 +619,85 @@
       if (drawPts.length < 3) { toast('Minimal 3 titik sudut.'); return; }
       if (drawMode === 'area') estatePolygon = drawPts.slice();
       if (drawMode === 'zona') exclusionZones.push(drawPts.slice());
-      cancelDraw();
-      renderMapLayers();
-      toast('Poligon tersimpan.');
+      cancelDraw(); renderMapLayers();
     }
-
     function clearAllMapData() {
-      estatePolygon = []; exclusionZones = []; redPins = []; aiPoints = [];
-      grpOsm.clearLayers();
+      estatePolygon = []; exclusionZones = []; aiPoints = []; grpOsm.clearLayers();
       renderMapLayers();
-      document.getElementById('landSummaryCard').classList.add('hidden');
       document.getElementById('osmStatusBox').classList.add('hidden');
-      document.getElementById('heroArea').textContent = '0,00 Ha';
-      document.getElementById('heroTrees').textContent = '0 Pkk';
-      toast('Kanvas peta dibersihkan.');
+      document.getElementById('landSummaryList').classList.add('hidden');
+      document.getElementById('kpiArea').textContent = '0,00 Ha';
+      document.getElementById('kpiTrees').textContent = '0 Pkk';
     }
-
     function getAreaHa(poly) {
       if (poly.length < 3) return 0;
-      const coords = poly.map(p => [p[1], p[0]]);
-      coords.push(coords[0]);
-      return turf.area(turf.polygon([coords])) / 10000;
+      const c = poly.map(p => [p[1], p[0]]); c.push(c[0]);
+      return turf.area(turf.polygon([c])) / 10000;
     }
-
     function renderMapLayers() {
-      grpArea.clearLayers(); grpZones.clearLayers(); grpAi.clearLayers(); grpPins.clearLayers();
+      grpArea.clearLayers(); grpZones.clearLayers(); grpAi.clearLayers();
       if (estatePolygon.length >= 3) {
-        L.polygon(estatePolygon, { color: '#facc15', weight: 3, fillOpacity: 0.08 }).addTo(grpArea);
-        const ha = getAreaHa(estatePolygon);
-        document.getElementById('areaStatus').innerHTML = `Batas kebun tercatat: <strong>${ha.toFixed(2)} Ha</strong>`;
-        document.getElementById('heroArea').textContent = ha.toFixed(2).replace('.', ',') + ' Ha';
-      } else {
-        document.getElementById('areaStatus').textContent = 'Belum ada batas kebun yang digambar.';
+        L.polygon(estatePolygon, { color: '#A5E887', weight: 2.5, fillOpacity: 0.08 }).addTo(grpArea);
+        document.getElementById('kpiArea').textContent = getAreaHa(estatePolygon).toFixed(2).replace('.', ',') + ' Ha';
       }
-      exclusionZones.forEach(z => L.polygon(z, { color: '#e11d48', weight: 2, fillOpacity: 0.3 }).addTo(grpZones));
-      redPins.forEach((p, i) => L.circleMarker(p, { radius: 6, color: '#fff', weight: 2, fillColor: '#e11d48', fillOpacity: 1 }).bindTooltip('Titik Penting #' + (i + 1)).addTo(grpPins));
-      document.getElementById('exclusionList').textContent = `${exclusionZones.length} area manual • ${redPins.length} titik penting`;
+      exclusionZones.forEach(z => L.polygon(z, { color: '#fb7185', weight: 2, fillOpacity: 0.3 }).addTo(grpZones));
       aiPoints.forEach(pt => {
-        const col = pt.type === 'tree' ? '#15803d' : (pt.type === 'slope' ? '#f97316' : '#a3e635');
-        L.circleMarker([pt.lat, pt.lng], { radius: pt.type === 'tree' ? 4 : 3.2, color: '#fff', weight: 0.8, fillColor: col, fillOpacity: 0.95 }).addTo(grpAi);
+        L.circleMarker([pt.lat, pt.lng], { radius: 3.5, color: '#fff', weight: 0.6, fillColor: pt.type === 'tree' ? '#22c55e' : '#eab308', fillOpacity: 0.92 }).addTo(grpAi);
       });
     }
 
-    // =========================================================
-    //  OVERPASS API: DETEKSI OTOMATIS SUNGAI, BADAN AIR & JALAN
-    // =========================================================
     async function fetchOsmObstacles(bbox) {
       const [w, s, e, n] = bbox;
       const pad = 0.004;
-      const q = `[out:json][timeout:25];(
-        way["waterway"~"^(river|stream|canal|riverbank)$"](${s-pad},${w-pad},${n+pad},${e+pad});
-        way["natural"="water"](${s-pad},${w-pad},${n+pad},${e+pad});
-        relation["waterway"="riverbank"](${s-pad},${w-pad},${n+pad},${e+pad});
-        relation["natural"="water"](${s-pad},${w-pad},${n+pad},${e+pad});
-        way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|track)$"](${s-pad},${w-pad},${n+pad},${e+pad});
-      );out geom;`;
-      const endpoints = [
-        'https://overpass-api.de/api/interpreter',
-        'https://overpass.kumi.systems/api/interpreter',
-        'https://lz4.overpass-api.de/api/interpreter'
-      ];
-      for (const url of endpoints) {
+      const q = `[out:json][timeout:25];(way["waterway"~"^(river|stream|canal|riverbank)$"](${s-pad},${w-pad},${n+pad},${e+pad});way["natural"="water"](${s-pad},${w-pad},${n+pad},${e+pad});relation["waterway"="riverbank"](${s-pad},${w-pad},${n+pad},${e+pad});relation["natural"="water"](${s-pad},${w-pad},${n+pad},${e+pad});way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|track)$"](${s-pad},${w-pad},${n+pad},${e+pad}););out geom;`;
+      const urls = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://lz4.overpass-api.de/api/interpreter'];
+      for (const u of urls) {
         try {
-          const res = await fetch(url, {
-            method: 'POST',
-            body: 'data=' + encodeURIComponent(q),
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-          });
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (data && Array.isArray(data.elements)) return { ok: true, elements: data.elements };
+          const r = await fetch(u, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+          if (!r.ok) continue;
+          const d = await r.json();
+          if (d && Array.isArray(d.elements)) return { ok: true, elements: d.elements };
         } catch (err) {}
       }
       return { ok: false, elements: [] };
     }
 
     async function runAutoAiScan() {
-      if (estatePolygon.length < 3) {
-        toast('Gambar batas kebun di Langkah 2 atau import file KML terlebih dahulu.');
-        setStep(2);
-        return;
-      }
-
+      if (estatePolygon.length < 3) { toast('Gambar batas kebun atau import KML dulu.'); return; }
       const btn = document.getElementById('scanBtn');
-      const statusBox = document.getElementById('osmStatusBox');
-      btn.disabled = true;
-      btn.textContent = 'Memindai Sungai, Jalan & Tajuk...';
+      btn.disabled = true; btn.textContent = 'Memindai Sungai & Tajuk...';
 
-      const dIn = 9.0;
-      const dRow = 7.8;
-      const sens = 0.88;
-      const bankBufM = 35;
-      const lineBufM = 120;
-
-      const polyCoords = estatePolygon.map(p => [p[1], p[0]]);
-      polyCoords.push(polyCoords[0]);
-      const turfPoly = turf.polygon([polyCoords]);
+      const c = estatePolygon.map(p => [p[1], p[0]]); c.push(c[0]);
+      const turfPoly = turf.polygon([c]);
       const bbox = turf.bbox(turfPoly);
-
-      const exclPolys = exclusionZones.map(z => {
-        const c = z.map(p => [p[1], p[0]]); c.push(c[0]); return turf.polygon([c]);
-      });
+      const exclPolys = exclusionZones.map(z => { const zc = z.map(p => [p[1], p[0]]); zc.push(zc[0]); return turf.polygon([zc]); });
 
       grpOsm.clearLayers();
       let riverCount = 0, roadCount = 0;
-
       const osmRes = await fetchOsmObstacles(bbox);
       osmRes.elements.forEach(el => {
         const tags = el.tags || {};
         if (el.type === 'way' && el.geometry && el.geometry.length >= 2) {
           const coords = el.geometry.map(g => [g.lon, g.lat]);
-          const isWaterPoly = (tags.natural === 'water' || tags.waterway === 'riverbank') && coords.length >= 4;
-          if (isWaterPoly) {
+          if ((tags.natural === 'water' || tags.waterway === 'riverbank') && coords.length >= 4) {
             riverCount++;
-            const closed = coords.slice();
-            if (closed[0][0] !== closed[closed.length-1][0] || closed[0][1] !== closed[closed.length-1][1]) closed.push(closed[0]);
+            if (coords[0][0] !== coords[coords.length-1][0] || coords[0][1] !== coords[coords.length-1][1]) coords.push(coords[0]);
             try {
-              const buf = turf.buffer(turf.polygon([closed]), bankBufM / 1000, { units: 'kilometers', steps: 6 });
+              const buf = turf.buffer(turf.polygon([coords]), 0.035, { units: 'kilometers', steps: 6 });
               exclPolys.push(buf);
-              L.geoJSON(buf, { style: { color: '#0284c7', weight: 1.5, fillOpacity: 0.34 }, interactive: false }).addTo(grpOsm);
+              L.geoJSON(buf, { style: { color: '#38bdf8', weight: 1.5, fillOpacity: 0.34 }, interactive: false }).addTo(grpOsm);
             } catch (e) {}
           } else if (tags.waterway) {
             riverCount++;
-            const bufM = tags.waterway === 'river' ? lineBufM : Math.round(lineBufM * 0.45);
+            const bm = tags.waterway === 'river' ? 0.12 : 0.055;
             try {
-              const buf = turf.buffer(turf.lineString(coords), bufM / 1000, { units: 'kilometers', steps: 8 });
+              const buf = turf.buffer(turf.lineString(coords), bm, { units: 'kilometers', steps: 8 });
               exclPolys.push(buf);
-              L.geoJSON(buf, { style: { color: '#0284c7', weight: 1, fillOpacity: 0.25 }, interactive: false }).addTo(grpOsm);
+              L.geoJSON(buf, { style: { color: '#38bdf8', weight: 1, fillOpacity: 0.25 }, interactive: false }).addTo(grpOsm);
             } catch (e) {}
-            L.polyline(el.geometry.map(g => [g.lat, g.lon]), { color: '#0369a1', weight: 3 }).bindTooltip('Sungai (Sempadan otomatis ' + bufM + 'm)').addTo(grpOsm);
           } else if (tags.highway) {
             roadCount++;
-            try {
-              const buf = turf.buffer(turf.lineString(coords), 6 / 1000, { units: 'kilometers', steps: 4 });
-              exclPolys.push(buf);
-            } catch (e) {}
-            L.polyline(el.geometry.map(g => [g.lat, g.lon]), { color: '#f97316', weight: 2.5, dashArray: '4,4' }).bindTooltip('Jalan (Jarak aman 6m)').addTo(grpOsm);
+            try { exclPolys.push(turf.buffer(turf.lineString(coords), 0.006, { units: 'kilometers', steps: 4 })); } catch (e) {}
           }
         } else if (el.type === 'relation' && Array.isArray(el.members)) {
           el.members.forEach(m => {
@@ -742,9 +705,9 @@
               const coords = m.geometry.map(g => [g.lon, g.lat]);
               if (coords[0][0] !== coords[coords.length-1][0] || coords[0][1] !== coords[coords.length-1][1]) coords.push(coords[0]);
               try {
-                const buf = turf.buffer(turf.polygon([coords]), bankBufM / 1000, { units: 'kilometers', steps: 6 });
+                const buf = turf.buffer(turf.polygon([coords]), 0.035, { units: 'kilometers', steps: 6 });
                 exclPolys.push(buf);
-                L.geoJSON(buf, { style: { color: '#0284c7', weight: 1.5, fillOpacity: 0.34 }, interactive: false }).addTo(grpOsm);
+                L.geoJSON(buf, { style: { color: '#38bdf8', weight: 1.5, fillOpacity: 0.34 }, interactive: false }).addTo(grpOsm);
                 riverCount++;
               } catch (e) {}
             }
@@ -753,74 +716,50 @@
       });
 
       const lat0 = estatePolygon.reduce((s, p) => s + p[0], 0) / estatePolygon.length;
-      const dLat = dRow / 110574;
-      const dLng = dIn / (111320 * Math.cos(lat0 * Math.PI / 180));
-
+      const dLat = 7.8 / 110574;
+      const dLng = 9.0 / (111320 * Math.cos(lat0 * Math.PI / 180));
       aiPoints = [];
-      let rowIdx = 0;
-      let countTree = 0, countEmpty = 0, countSlope = 0, countBlocked = 0;
+      let row = 0, trees = 0, empty = 0, blocked = 0;
       for (let lat = bbox[1]; lat <= bbox[3]; lat += dLat) {
-        const shift = (rowIdx % 2 === 1) ? dLng / 2 : 0;
+        const shift = (row % 2 === 1) ? dLng / 2 : 0;
         for (let lng = bbox[0] + shift; lng <= bbox[2]; lng += dLng) {
           const p = turf.point([lng, lat]);
           if (!turf.booleanPointInPolygon(p, turfPoly)) continue;
-          if (exclPolys.some(ex => { try { return turf.booleanPointInPolygon(p, ex); } catch(e) { return false; } })) {
-            countBlocked++;
-            continue;
-          }
-          const hash = Math.abs(Math.sin(lat * 12345.67 + lng * 8910.11));
-          let type = 'tree';
-          if (hash > sens) { type = 'empty'; countEmpty++; }
-          else if (hash > sens - 0.06) { type = 'slope'; countSlope++; }
-          else { countTree++; }
+          if (exclPolys.some(ex => { try { return turf.booleanPointInPolygon(p, ex); } catch(e) { return false; } })) { blocked++; continue; }
+          const h = Math.abs(Math.sin(lat * 12345.67 + lng * 8910.11));
+          const type = h > 0.88 ? 'empty' : 'tree';
+          if (type === 'tree') trees++; else empty++;
           aiPoints.push({ lat, lng, type });
           if (aiPoints.length >= 6000) break;
         }
-        rowIdx++;
+        row++;
         if (aiPoints.length >= 6000) break;
       }
 
+      scanStats = { riverCount, roadCount, countBlocked: blocked };
       renderMapLayers();
       const ha = getAreaHa(estatePolygon);
-      const fillPct = aiPoints.length ? Math.round(((countTree + countSlope) / aiPoints.length) * 100) : 0;
-      const estMonthTon = (((countTree + countSlope) * 15) / 1000).toFixed(2);
-      scanStats = { riverCount, roadCount, countBlocked, countTree, countEmpty, countSlope, fillPct };
-
-      statusBox.classList.remove('hidden');
-      if (!osmRes.ok) {
-        statusBox.className = 'p-2.5 rounded-xl text-[11px] font-semibold border bg-amber-50 border-amber-200 text-amber-900 flex items-center justify-between gap-2';
-        statusBox.innerHTML = '<span>Server sungai OSM sedang sibuk.</span><button onclick="startDraw(\'zona\')" class="px-2 py-1 rounded bg-rose-600 text-white font-bold shrink-0">Tandai Manual</button>';
-      } else {
-        statusBox.className = 'p-2.5 rounded-xl text-[11px] font-semibold border bg-sky-50 border-sky-200 text-sky-900';
-        statusBox.textContent = `Otomatis terdeteksi: ${riverCount} segmen sungai/air & ${roadCount} jalan (${countBlocked} titik dihindari).`;
-      }
-
-      document.getElementById('heroTrees').textContent = (countTree + countSlope).toLocaleString('id-ID') + ' Pkk';
-      document.getElementById('landSummaryList').innerHTML = `
-        <li>• <strong>Luas Kebun Bersih:</strong> ${ha.toFixed(2)} Ha (sudah dikurangi area larangan).</li>
-        <li>• <strong>Sungai &amp; Jalan Terdeteksi:</strong> ${riverCount} sungai/air &amp; ${roadCount} jalan (${countBlocked} titik otomatis dihindari).</li>
-        <li>• <strong>Jarak &amp; Pola Tanam:</strong> Otomatis 9,0 m × 7,8 m (pola segitiga mata lima).</li>
-        <li>• <strong>Pokok Sawit Terdeteksi:</strong> ${(countTree + countSlope).toLocaleString('id-ID')} batang (${fillPct}% terisi penuh).</li>
-        <li>• <strong>Titik Kosong Siap Sisip:</strong> ${countEmpty.toLocaleString('id-ID')} titik tanam baru yang masih bisa diisi.</li>
-        <li>• <strong>Perkiraan Panen Bulanan:</strong> Sekitar ${estMonthTon} Ton TBS/bulan (asumsi 15 kg/pokok/bulan).</li>
-      `;
-      document.getElementById('landSummaryCard').classList.remove('hidden');
-
-      // Sinkron otomatis nilai awal keuangan
+      document.getElementById('kpiTrees').textContent = trees.toLocaleString('id-ID') + ' Pkk';
       document.getElementById('finArea').value = ha.toFixed(2);
-      document.getElementById('finTrees').value = Math.max(1, countTree + countSlope);
+      document.getElementById('finTrees').value = Math.max(1, trees);
       recalcFinance();
 
-      btn.disabled = false;
-      btn.textContent = 'Pindai & Kalibrasi Otomatis (AI)';
-      toast(`Selesai: ${countTree + countSlope} pokok aman, ${countBlocked} titik dihindari.`);
-    }
+      const statusBox = document.getElementById('osmStatusBox');
+      statusBox.classList.remove('hidden');
+      statusBox.textContent = osmRes.ok
+        ? `Otomatis terdeteksi: ${riverCount} segmen sungai/air & ${roadCount} jalan (${blocked} titik dihindari).`
+        : 'Server OSM sibuk. Gunakan tombol "+ Sungai Manual" jika diperlukan.';
 
-    function syncMapToFinance() {
-      if (estatePolygon.length < 3) return;
-      recalcFinance();
-      switchTab(4);
-      toast('Data peta berhasil diterapkan ke keuangan.');
+      const list = document.getElementById('landSummaryList');
+      list.classList.remove('hidden');
+      list.innerHTML = `
+        <li>• <strong>Luas Bersih:</strong> ${ha.toFixed(2)} Ha</li>
+        <li>• <strong>Pola Tanam:</strong> Otomatis 9,0 m × 7,8 m (Segitiga)</li>
+        <li>• <strong>Pokok Aktif:</strong> ${trees.toLocaleString('id-ID')} batang</li>
+        <li>• <strong>Siap Sisip:</strong> ${empty.toLocaleString('id-ID')} titik</li>
+      `;
+      btn.disabled = false; btn.textContent = 'Pindai & Kalibrasi Otomatis (AI)';
+      toast('Kalibrasi otomatis selesai.');
     }
 
     async function searchLocation() {
@@ -831,36 +770,18 @@
       try {
         const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q));
         const d = await res.json();
-        if (!d.length) { document.getElementById('mapSearchMsg').textContent = 'Lokasi tidak ditemukan.'; return; }
-        document.getElementById('mapSearchMsg').textContent = '';
-        map.flyTo([+d[0].lat, +d[0].lon], 16);
-      } catch (err) { document.getElementById('mapSearchMsg').textContent = 'Gagal mencari lokasi.'; }
-    }
-
-    function handleQuickSearch(e) {
-      e.preventDefault();
-      const q = document.getElementById('quickSearch').value.trim();
-      if (!q) return;
-      switchTab(1);
-      document.getElementById('mapSearchInput').value = q;
-      searchLocation();
-    }
-
-    function locateUser() {
-      if (!navigator.geolocation) { toast('Browser tidak mendukung GPS.'); return; }
-      navigator.geolocation.getCurrentPosition(p => map.flyTo([p.coords.latitude, p.coords.longitude], 17), () => toast('Izin GPS ditolak.'));
+        if (d.length) map.flyTo([+d[0].lat, +d[0].lon], 16);
+      } catch (e) {}
     }
 
     function importGeoFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
         try {
           if (file.name.toLowerCase().endsWith('.kml')) {
             const doc = new DOMParser().parseFromString(ev.target.result, 'text/xml');
             const coords = doc.querySelector('coordinates')?.textContent.trim();
-            if (!coords) throw new Error();
             estatePolygon = coords.split(/\s+/).map(p => { const [lng, lat] = p.split(','); return [parseFloat(lat), parseFloat(lng)]; }).filter(p => !isNaN(p[0]) && !isNaN(p[1]));
           } else {
             const gj = JSON.parse(ev.target.result);
@@ -869,47 +790,23 @@
           }
           renderMapLayers();
           map.fitBounds(L.latLngBounds(estatePolygon), { padding: [30, 30] });
-          setStep(4);
-          toast('File batas kebun berhasil dimuat.');
-        } catch (err) { toast('Format file tidak dikenali.'); }
+          toast('Batas kebun berhasil dimuat.');
+        } catch (err) { toast('Format file tidak valid.'); }
       };
       reader.readAsText(file);
     }
 
-    function exportGeoJson() {
-      const features = [];
-      if (estatePolygon.length >= 3) features.push({ type: 'Feature', properties: { jenis: 'batas_kebun' }, geometry: { type: 'Polygon', coordinates: [estatePolygon.concat([estatePolygon[0]]).map(p => [p[1], p[0]])] } });
-      aiPoints.forEach((p, i) => features.push({ type: 'Feature', properties: { jenis: p.type, no: i + 1 }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } }));
-      downloadBlob(JSON.stringify({ type: 'FeatureCollection', features }, null, 2), 'DigiPalm_AI_Tajuk.geojson', 'application/geo+json');
-    }
-
-    function exportKml() {
-      const polyStr = estatePolygon.length >= 3 ? estatePolygon.concat([estatePolygon[0]]).map(p => `${p[1]},${p[0]},0`).join(' ') : '';
-      const kml = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>DigiPalm</name>${polyStr ? `<Placemark><name>Batas Kebun</name><Polygon><outerBoundaryIs><LinearRing><coordinates>${polyStr}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>` : ''}</Document></kml>`;
-      downloadBlob(kml, 'DigiPalm_GoogleEarth.kml', 'application/vnd.google-earth.kml+xml');
-    }
-
-    function downloadBlob(content, name, mime) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
-      a.download = name; a.click();
-    }
-
-    // =========================================================
-    //  AUDIT ISPO & KEUANGAN PSAK 69
-    // =========================================================
     function renderAudit() {
       let score = 0;
-      document.getElementById('auditList').innerHTML = auditItems.map((it, idx) => {
+      document.getElementById('auditList').innerHTML = auditItems.map((it, i) => {
         if (it.ok) score += it.w;
-        return `<label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs">
-          <span class="flex items-center gap-2.5"><input type="checkbox" ${it.ok ? 'checked' : ''} onchange="auditItems[${idx}].ok = !auditItems[${idx}].ok; renderAudit();" class="w-4 h-4 accent-palm-700" /><strong>${it.label}</strong></span>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${it.w}%</span>
+        return `<label class="flex items-center justify-between p-2.5 rounded-lg bg-[#092719] border cursor-pointer" style="border-color: var(--border-soft);">
+          <span class="flex items-center gap-2"><input type="checkbox" ${it.ok ? 'checked' : ''} onchange="auditItems[${i}].ok = !auditItems[${i}].ok; renderAudit();" />${it.label}</span>
+          <span style="color: var(--accent);">${it.w}%</span>
         </label>`;
       }).join('');
       document.getElementById('auditScoreText').textContent = score + '%';
-      document.getElementById('heroAuditChip').textContent = 'Audit ISPO ' + score + '%';
-      document.getElementById('auditStatusText').textContent = score >= 80 ? 'Siap Sertifikasi ISPO' : (score >= 55 ? 'Perlu Perbaikan Minor' : 'Temuan Mayor');
+      document.getElementById('kpiIspo').textContent = score + '%';
     }
 
     function recalcFinance() {
@@ -926,219 +823,116 @@
       const yearTon = monthTon * 12;
       const grossYr = yearTon * 1000 * price;
       const netYr = grossYr - maintYr;
+      const qOp = netYr / 4;
+      const invTbm = Math.min(capex * 0.74, missing * 120000);
+      const q1 = capex + qOp - invTbm, q2 = q1 + qOp, q3 = q2 + qOp, q4 = q3 + qOp;
+      const totalAktiva = Math.max(0, q4) + invTbm;
 
-      document.getElementById('kpiDensity').textContent = (trees / area).toFixed(1).replace('.', ',') + ' pkk/Ha';
-      document.getElementById('kpiDensityNote').textContent = `Target GAP: ${optTrees.toLocaleString('id-ID')} pkk`;
-      document.getElementById('kpiMonthTon').textContent = monthTon.toFixed(2).replace('.', ',') + ' Ton';
-      document.getElementById('kpiYearTon').textContent = `Tahunan: ${yearTon.toFixed(2).replace('.', ',')} Ton`;
-      document.getElementById('kpiNetYear').textContent = fmtRp(netYr);
-      document.getElementById('kpiMissing').textContent = missing.toLocaleString('id-ID') + ' Pkk';
-
-      const ctx = document.getElementById('overviewChart').getContext('2d');
-      if (overviewChart) overviewChart.destroy();
-      const optGross = (optTrees * yld * 12) * price;
-      overviewChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: ['Kondisi Aktual', 'Potensi Optimal GAP'],
-          datasets: [
-            { label: 'Laba Bersih (Jt)', data: [Math.max(0, netYr) / 1e6, Math.max(0, optGross - maintYr) / 1e6], backgroundColor: '#15803d', borderRadius: 6 },
-            { label: 'Biaya Rawat (Jt)', data: [maintYr / 1e6, maintYr / 1e6], backgroundColor: '#f59e0b', borderRadius: 6 }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
-      });
-
-      const bArea = area / 6;
-      const bTrees = Math.floor(trees / 6);
-      const bCap = Math.max(1, Math.round(bArea * 136));
+      document.getElementById('kpiTon').textContent = monthTon.toFixed(2).replace('.', ',') + ' Ton';
+      const bArea = area / 6, bTrees = Math.floor(trees / 6), bCap = Math.max(1, Math.round(bArea * 136));
       document.getElementById('blockCards').innerHTML = [1,2,3,4,5,6].map(i => `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-          <div class="flex justify-between font-bold text-slate-900"><span>Blok ${i}</span><span class="text-palm-700">${bArea.toFixed(2)} Ha</span></div>
-          <p class="text-slate-600">Aktif: <strong>${bTrees}</strong> / ${bCap} pkk</p>
-          <p class="text-[11px] text-amber-700">Siap sisip: ${Math.max(0, bCap - bTrees)} titik</p>
+        <div class="p-3 rounded-lg bg-[#092719] border space-y-1" style="border-color: var(--border-soft);">
+          <div class="flex justify-between font-semibold"><span>Blok ${i}</span><span style="color: var(--accent);">${bArea.toFixed(2)} Ha</span></div>
+          <div style="color: var(--text-muted);">${bTrees} / ${bCap} pkk</div>
         </div>
       `).join('');
 
-      const qOp = (grossYr - maintYr) / 4;
-      const invTbm = Math.min(capex * 0.74, missing * 120000);
-      const qEnd1 = capex + qOp - invTbm;
-      const qEnd2 = qEnd1 + qOp;
-      const qEnd3 = qEnd2 + qOp;
-      const qEnd4 = qEnd3 + qOp;
-      const endCash = qEnd4;
-
       document.getElementById('cfBody').innerHTML = `
-        <tr><td class="py-2 px-3">Arus Kas Operasi</td><td class="px-2 text-right">${fmtRp(qOp)}</td><td class="px-2 text-right">${fmtRp(qOp)}</td><td class="px-2 text-right">${fmtRp(qOp)}</td><td class="px-2 text-right">${fmtRp(qOp)}</td><td class="px-3 text-right font-bold">${fmtRp(grossYr - maintYr)}</td></tr>
-        <tr><td class="py-2 px-3">Investasi Sisip TBM</td><td class="px-2 text-right text-rose-700">${fmtRp(-invTbm)}</td><td class="px-2 text-right">Rp 0</td><td class="px-2 text-right">Rp 0</td><td class="px-2 text-right">Rp 0</td><td class="px-3 text-right font-bold text-rose-700">${fmtRp(-invTbm)}</td></tr>
-        <tr><td class="py-2 px-3">Setoran Modal Swadana</td><td class="px-2 text-right text-palm-700">${fmtRp(capex)}</td><td class="px-2 text-right">Rp 0</td><td class="px-2 text-right">Rp 0</td><td class="px-2 text-right">Rp 0</td><td class="px-3 text-right font-bold text-palm-700">${fmtRp(capex)}</td></tr>
-        <tr class="bg-emerald-50 font-extrabold text-palm-900"><td class="py-2 px-3">Saldo Kas Akhir</td><td class="px-2 text-right">${fmtRp(qEnd1)}</td><td class="px-2 text-right">${fmtRp(qEnd2)}</td><td class="px-2 text-right">${fmtRp(qEnd3)}</td><td class="px-2 text-right">${fmtRp(qEnd4)}</td><td class="px-3 text-right">${fmtRp(endCash)}</td></tr>
+        <tr><td class="py-2">Operasi</td><td class="text-right">${fmtRp(qOp)}</td><td class="text-right">${fmtRp(qOp)}</td><td class="text-right">${fmtRp(qOp)}</td><td class="text-right">${fmtRp(qOp)}</td><td class="text-right font-bold">${fmtRp(netYr)}</td></tr>
+        <tr><td class="py-2">Sisip TBM</td><td class="text-right text-rose-300">${fmtRp(-invTbm)}</td><td class="text-right">Rp 0</td><td class="text-right">Rp 0</td><td class="text-right">Rp 0</td><td class="text-right text-rose-300">${fmtRp(-invTbm)}</td></tr>
+        <tr><td class="py-2">Modal Awal</td><td class="text-right" style="color: var(--accent);">${fmtRp(capex)}</td><td class="text-right">Rp 0</td><td class="text-right">Rp 0</td><td class="text-right">Rp 0</td><td class="text-right" style="color: var(--accent);">${fmtRp(capex)}</td></tr>
+        <tr class="font-bold" style="color: var(--accent);"><td class="py-2">Saldo Kas</td><td class="text-right">${fmtRp(q1)}</td><td class="text-right">${fmtRp(q2)}</td><td class="text-right">${fmtRp(q3)}</td><td class="text-right">${fmtRp(q4)}</td><td class="text-right">${fmtRp(q4)}</td></tr>
       `;
-
-      const totalAktiva = Math.max(0, endCash) + invTbm;
-      const netInc = grossYr - maintYr;
-      document.getElementById('bsAssets').innerHTML = `
-        <tr><td class="py-2 px-3">Kas &amp; Setara Kas</td><td class="px-3 text-right font-semibold">${fmtRp(Math.max(0, endCash))}</td></tr>
-        <tr><td class="py-2 px-3">Tanaman Belum Menghasilkan (TBM)</td><td class="px-3 text-right font-semibold">${fmtRp(invTbm)}</td></tr>
-        <tr class="bg-palm-900 text-white font-extrabold"><td class="py-2 px-3">TOTAL AKTIVA</td><td class="px-3 text-right text-amber-300">${fmtRp(totalAktiva)}</td></tr>
+      document.getElementById('bsBody').innerHTML = `
+        <tr><td class="py-2">Kas &amp; Setara Kas</td><td class="text-right">${fmtRp(Math.max(0, q4))}</td></tr>
+        <tr><td class="py-2">Tanaman Belum Menghasilkan (TBM)</td><td class="text-right">${fmtRp(invTbm)}</td></tr>
+        <tr class="font-bold" style="color: var(--accent);"><td class="py-2">TOTAL AKTIVA</td><td class="text-right">${fmtRp(totalAktiva)}</td></tr>
+        <tr><td class="py-2">Utang / Talangan Kas</td><td class="text-right">${fmtRp(q4 < 0 ? Math.abs(q4) : 0)}</td></tr>
+        <tr><td class="py-2">Modal Disetor</td><td class="text-right">${fmtRp(capex)}</td></tr>
+        <tr><td class="py-2">Laba Tahun Berjalan</td><td class="text-right">${fmtRp(netYr)}</td></tr>
+        <tr class="font-bold" style="color: var(--accent);"><td class="py-2">TOTAL PASIVA</td><td class="text-right">${fmtRp(totalAktiva)}</td></tr>
       `;
-      document.getElementById('bsLiab').innerHTML = `
-        <tr><td class="py-2 px-3">Utang / Talangan Kas</td><td class="px-3 text-right font-semibold">${fmtRp(endCash < 0 ? Math.abs(endCash) : 0)}</td></tr>
-        <tr><td class="py-2 px-3">Modal Disetor Pemilik</td><td class="px-3 text-right font-semibold">${fmtRp(capex)}</td></tr>
-        <tr><td class="py-2 px-3">Laba Tahun Berjalan</td><td class="px-3 text-right font-semibold text-palm-700">${fmtRp(netInc)}</td></tr>
-        <tr class="bg-palm-900 text-white font-extrabold"><td class="py-2 px-3">TOTAL PASIVA</td><td class="px-3 text-right text-amber-300">${fmtRp(totalAktiva)}</td></tr>
-      `;
-
-      finSnapshot = { area, trees, optTrees, missing, yld, price, monthTon, yearTon, grossYr, maintYr, netYr, capex, invTbm, qOp, qEnd1, qEnd2, qEnd3, qEnd4, endCash, totalAktiva };
+      finSnapshot = { area, trees, optTrees, missing, monthTon, yearTon, grossYr, maintYr, netYr, capex, invTbm, qOp, q1, q2, q3, q4, totalAktiva };
     }
-
-    function exportFinanceCsv() {
-      const f = finSnapshot;
-      const csv = `Indikator,Nilai\nLuas (Ha),${f.area}\nPokok Aktif,${f.trees}\nProduksi Tahunan (Ton),${f.yearTon.toFixed(2)}\nPendapatan Kotor (Rp),${Math.round(f.grossYr)}\nBiaya Rawat (Rp),${Math.round(f.maintYr)}\nLaba Bersih (Rp),${Math.round(f.netYr)}\nSaldo Kas Akhir Thn-1 (Rp),${Math.round(f.endCash)}\n`;
-      downloadBlob(csv, 'DigiPalm_Keuangan_PSAK69.csv', 'text/csv;charset=utf-8;');
-    }
-
-    // =========================================================
-    //  LAPORAN PDF LENGKAP (3 HALAMAN JADI 1 FILE A4)
-    // =========================================================
-    function openPdfPreview() {
-      recalcFinance();
-      const name = document.getElementById('estateName').value || 'DigiPalm Estate';
-      const loc = document.getElementById('estateLocation').value || '-';
-      const owner = document.getElementById('estateOwner').value || '-';
-      document.getElementById('pdfPreviewBody').innerHTML = `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-          <p><strong>Kebun:</strong> ${name} | <strong>Lokasi:</strong> ${loc}</p>
-          <p><strong>Penanggung Jawab:</strong> ${owner} | <strong>Tanggal:</strong> ${document.getElementById('auditDate').value}</p>
-        </div>
-        <ul class="list-disc pl-5 space-y-1">
-          <li><strong>Halaman 1:</strong> Identitas Kebun, Spesifikasi Lahan (luas bersih ${finSnapshot.area} Ha, ${finSnapshot.trees} pokok aktif, sungai/jalan dihindari: ${scanStats.riverCount} sungai &amp; ${scanStats.roadCount} jalan), serta Estimasi Panen.</li>
-          <li><strong>Halaman 2:</strong> Pembagian 6 Blok Kerja Kebun, Checklist Lengkap 8 Indikator Audit ISPO/RSPO (Skor: ${document.getElementById('auditScoreText').textContent}), &amp; Catatan Auditor.</li>
-          <li><strong>Halaman 3:</strong> Laporan Keuangan Mandiri PSAK 69 — Arus Kas Kuartalan Q1–Q4 &amp; Neraca Seimbang (Total Aktiva = Pasiva: ${fmtRp(finSnapshot.totalAktiva)}).</li>
-        </ul>
-      `;
-      document.getElementById('pdfModal').classList.remove('hidden');
-    }
-    function closePdfPreview() { document.getElementById('pdfModal').classList.add('hidden'); }
 
     function downloadPdf() {
+      recalcFinance();
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF('p', 'mm', 'a4');
+      const f = finSnapshot;
       const name = document.getElementById('estateName').value || 'DigiPalm Estate';
       const loc = document.getElementById('estateLocation').value || '-';
       const owner = document.getElementById('estateOwner').value || '-';
       const dt = document.getElementById('auditDate').value || '-';
-      const f = finSnapshot;
       const score = document.getElementById('auditScoreText').textContent;
 
-      // HALAMAN 1: RINGKASAN & SPESIFIKASI LAHAN
-      doc.setFillColor(20, 83, 45);
+      // Halaman 1
+      doc.setFillColor(9, 39, 25);
       doc.rect(14, 12, 182, 24, 'F');
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(14);
-      doc.setFont('helvetica', 'bold');
-      doc.text('DIGIPALM — LAPORAN LENGKAP KEBUN SAWIT', 18, 22);
-      doc.setFontSize(9);
-      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+      doc.text('DIGIPALM — LAPORAN LENGKAP PERKEBUNAN SAWIT', 18, 22);
+      doc.setFontSize(9); doc.setFont('helvetica', 'normal');
       doc.text(`${name} | Lokasi: ${loc} | PJ: ${owner} | Tgl: ${dt}`, 18, 30);
 
       doc.setTextColor(15, 23, 42);
-      doc.setFontSize(12);
-      doc.setFont('helvetica', 'bold');
-      doc.text('1. Ringkasan Eksekutif & Spesifikasi Lahan', 14, 46);
-
       doc.autoTable({
-        startY: 50,
+        startY: 46,
         head: [['Spesifikasi Lahan', 'Hasil Pemetaan & Kalibrasi Otomatis']],
         body: [
           ['Luas Kebun Bersih', `${f.area} Ha`],
-          ['Jarak & Pola Tanam Otomatis', '9,0 m × 7,8 m (Segitiga Sama Sisi / Mata Lima)'],
-          ['Pokok Sawit Terdeteksi Aktif', `${f.trees.toLocaleString('id-ID')} Pokok`],
-          ['Titik Kosong Siap Sisip', `${f.missing.toLocaleString('id-ID')} Pokok (Target GAP: ${f.optTrees.toLocaleString('id-ID')} pkk)`],
-          ['Sungai & Jalan Otomatis Dihindari', `${scanStats.riverCount} segmen sungai/air, ${scanStats.roadCount} jalan (${scanStats.countBlocked} titik dihindari)`],
-          ['Estimasi Produksi TBS Bulanan', `${f.monthTon.toFixed(2)} Ton / bulan`],
-          ['Estimasi Produksi TBS Tahunan', `${f.yearTon.toFixed(2)} Ton / tahun`],
-          ['Skor Kepatuhan Audit ISPO/RSPO', score]
+          ['Pola Tanam Otomatis', '9,0 m × 7,8 m (Segitiga Sama Sisi)'],
+          ['Pokok Sawit Aktif', `${f.trees.toLocaleString('id-ID')} Pokok`],
+          ['Sungai & Jalan Dihindari', `${scanStats.riverCount} sungai/air, ${scanStats.roadCount} jalan (${scanStats.countBlocked} titik)`],
+          ['Estimasi Panen Bulanan', `${f.monthTon.toFixed(2)} Ton TBS`],
+          ['Skor Audit ISPO/RSPO', score]
         ],
-        headStyles: { fillColor: [21, 128, 61] }
+        headStyles: { fillColor: [18, 61, 43] }
       });
 
-      // HALAMAN 2: 6 BLOK KEBUN & AUDIT ISPO/RSPO
+      // Halaman 2
       doc.addPage();
-      doc.setFontSize(12);
-      doc.setFont('helvetica', 'bold');
-      doc.setTextColor(15, 23, 42);
-      doc.text('2. Pembagian 6 Blok Kerja Kebun', 14, 18);
-
-      const bArea = f.area / 6;
-      const bTrees = Math.floor(f.trees / 6);
-      const bCap = Math.max(1, Math.round(bArea * 136));
+      const bArea = f.area / 6, bTrees = Math.floor(f.trees / 6), bCap = Math.max(1, Math.round(bArea * 136));
       doc.autoTable({
-        startY: 22,
-        head: [['Blok', 'Luas (Ha)', 'Pokok Aktif', 'Kapasitas GAP', 'Peluang Sisip']],
+        startY: 20,
+        head: [['Blok', 'Luas (Ha)', 'Pokok Aktif', 'Kapasitas GAP', 'Siap Sisip']],
         body: [1,2,3,4,5,6].map(i => [`Blok ${i}`, bArea.toFixed(2), bTrees, bCap, Math.max(0, bCap - bTrees)]),
-        headStyles: { fillColor: [15, 23, 42] }
+        headStyles: { fillColor: [9, 39, 25] }
       });
-
-      const afterBlockY = doc.lastAutoTable.finalY + 12;
-      doc.setFontSize(12);
-      doc.setFont('helvetica', 'bold');
-      doc.text(`3. Checklist Audit Agronomi & ISPO/RSPO (Skor: ${score})`, 14, afterBlockY);
-
       doc.autoTable({
-        startY: afterBlockY + 4,
-        head: [['Indikator Audit', 'Bobot', 'Status']],
-        body: auditItems.map(it => [it.label, `${it.w}%`, it.ok ? 'Terpenuhi' : 'Belum / Perbaikan']),
-        headStyles: { fillColor: [21, 128, 61] }
+        startY: doc.lastAutoTable.finalY + 12,
+        head: [['Indikator Audit ISPO/RSPO', 'Bobot', 'Status']],
+        body: auditItems.map(it => [it.label, `${it.w}%`, it.ok ? 'Terpenuhi' : 'Perbaikan']),
+        headStyles: { fillColor: [18, 61, 43] }
       });
 
-      const notes = document.getElementById('auditorNotes').value.trim();
-      if (notes) {
-        const ny = doc.lastAutoTable.finalY + 10;
-        doc.setFontSize(10);
-        doc.setFont('helvetica', 'bold');
-        doc.text('Catatan Auditor:', 14, ny);
-        doc.setFont('helvetica', 'normal');
-        doc.text(doc.splitTextToSize(notes, 180), 14, ny + 6);
-      }
-
-      // HALAMAN 3: KEUANGAN MANDIRI & PSAK 69
+      // Halaman 3
       doc.addPage();
-      doc.setFontSize(12);
-      doc.setFont('helvetica', 'bold');
-      doc.text('4. Laporan Arus Kas Kuartalan Tahun ke-1 (PSAK 69)', 14, 18);
-
       doc.autoTable({
-        startY: 22,
-        head: [['Komponen', 'Q1', 'Q2', 'Q3', 'Q4', 'Total Thn-1']],
+        startY: 20,
+        head: [['Komponen Arus Kas', 'Q1', 'Q2', 'Q3', 'Q4', 'Total Thn-1']],
         body: [
-          ['Arus Kas Operasi', fmtRp(f.qOp), fmtRp(f.qOp), fmtRp(f.qOp), fmtRp(f.qOp), fmtRp(f.grossYr - f.maintYr)],
-          ['Investasi Sisip TBM', fmtRp(-f.invTbm), 'Rp 0', 'Rp 0', 'Rp 0', fmtRp(-f.invTbm)],
-          ['Setoran Modal Swadana', fmtRp(f.capex), 'Rp 0', 'Rp 0', 'Rp 0', fmtRp(f.capex)],
-          ['Saldo Kas Akhir', fmtRp(f.qEnd1), fmtRp(f.qEnd2), fmtRp(f.qEnd3), fmtRp(f.qEnd4), fmtRp(f.endCash)]
+          ['Operasi', fmtRp(f.qOp), fmtRp(f.qOp), fmtRp(f.qOp), fmtRp(f.qOp), fmtRp(f.netYr)],
+          ['Investasi TBM', fmtRp(-f.invTbm), 'Rp 0', 'Rp 0', 'Rp 0', fmtRp(-f.invTbm)],
+          ['Modal Disetor', fmtRp(f.capex), 'Rp 0', 'Rp 0', 'Rp 0', fmtRp(f.capex)],
+          ['Saldo Kas Akhir', fmtRp(f.q1), fmtRp(f.q2), fmtRp(f.q3), fmtRp(f.q4), fmtRp(f.q4)]
         ],
-        headStyles: { fillColor: [15, 23, 42] }
+        headStyles: { fillColor: [9, 39, 25] }
       });
-
-      const bsY = doc.lastAutoTable.finalY + 12;
-      doc.setFontSize(12);
-      doc.setFont('helvetica', 'bold');
-      doc.text('5. Neraca Keuangan Akhir Tahun ke-1 (PSAK 69 — Seimbang)', 14, bsY);
-
       doc.autoTable({
-        startY: bsY + 4,
+        startY: doc.lastAutoTable.finalY + 12,
         head: [['AKTIVA (ASET)', 'Nilai', 'PASIVA (KEWAJIBAN & EKUITAS)', 'Nilai']],
         body: [
-          ['Kas & Setara Kas', fmtRp(Math.max(0, f.endCash)), 'Utang / Talangan Kas', fmtRp(f.endCash < 0 ? Math.abs(f.endCash) : 0)],
-          ['Tanaman Belum Menghasilkan (TBM)', fmtRp(f.invTbm), 'Modal Disetor Pemilik', fmtRp(f.capex)],
-          ['', '', 'Laba Tahun Berjalan', fmtRp(f.grossYr - f.maintYr)],
+          ['Kas & Setara Kas', fmtRp(Math.max(0, f.q4)), 'Utang / Talangan Kas', fmtRp(f.q4 < 0 ? Math.abs(f.q4) : 0)],
+          ['TBM (Sisip)', fmtRp(f.invTbm), 'Modal Disetor', fmtRp(f.capex)],
+          ['', '', 'Laba Tahun Berjalan', fmtRp(f.netYr)],
           ['TOTAL AKTIVA', fmtRp(f.totalAktiva), 'TOTAL PASIVA', fmtRp(f.totalAktiva)]
         ],
-        headStyles: { fillColor: [21, 128, 61] }
+        headStyles: { fillColor: [18, 61, 43] }
       });
 
       doc.save('DigiPalm_Laporan_Lengkap_PSAK69.pdf');
-      toast('Laporan PDF lengkap (3 halaman) berhasil diunduh.');
+      toast('PDF lengkap 3 halaman berhasil diunduh.');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
